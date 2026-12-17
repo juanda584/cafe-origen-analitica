@@ -65,11 +65,76 @@ function ventasPorCiudad(ventas, ciudad) {
   return total;
 }
 
+// Versiones con métodos de arreglo: cada una reemplaza el ciclo equivalente.
+function totalVendidoM(ventas) {
+  return ventas.map(valorVenta).reduce((total, valor) => total + valor, 0);
+}
+
+function unidadesVendidasM(ventas) {
+  return ventas.map((venta) => venta.cantidad).reduce((total, unidades) => total + unidades, 0);
+}
+
+function ventasPorCiudadM(ventas, ciudad) {
+  const ciudadBuscada = ciudad.trim().toLowerCase();
+
+  return ventas
+    .filter((venta) => venta.ciudad.trim().toLowerCase() === ciudadBuscada)
+    .map(valorVenta)
+    .reduce((total, valor) => total + valor, 0);
+}
+
+function totalPorCiudad(ventas) {
+  const grupos = ventas.reduce((totales, venta) => {
+    const ciudadNormalizada = venta.ciudad.trim().toLowerCase();
+    const ciudadVisible = venta.ciudad.trim();
+
+    if (!Object.hasOwn(totales, ciudadNormalizada)) {
+      totales[ciudadNormalizada] = { ciudad: ciudadVisible, total: 0 };
+    }
+    totales[ciudadNormalizada].total += valorVenta(venta);
+    return totales;
+  }, {});
+
+  return Object.values(grupos).reduce((totales, grupo) => {
+    totales[grupo.ciudad] = grupo.total;
+    return totales;
+  }, {});
+}
+
+function unidadesPorProducto(ventas) {
+  const grupos = ventas.reduce((totales, venta) => {
+    totales[venta.producto] = (totales[venta.producto] || 0) + venta.cantidad;
+    return totales;
+  }, {});
+
+  return Object.fromEntries(
+    Object.entries(grupos).map(([producto, unidades]) => [producto, unidades])
+  );
+}
+
+function topProductosPorValor(ventas, k) {
+  const totales = ventas.reduce((grupos, venta) => {
+    grupos[venta.producto] = (grupos[venta.producto] || 0) + valorVenta(venta);
+    return grupos;
+  }, {});
+
+  return Object.entries(totales)
+    .map(([producto, total]) => ({ producto, total }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, k);
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
   unidadesVendidas,
   ventaMayor,
   ticketPromedio,
-  ventasPorCiudad
+  ventasPorCiudad,
+  totalVendidoM,
+  unidadesVendidasM,
+  ventasPorCiudadM,
+  totalPorCiudad,
+  unidadesPorProducto,
+  topProductosPorValor
 };

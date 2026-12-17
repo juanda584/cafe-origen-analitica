@@ -80,3 +80,31 @@ existe una venta que evaluar, por lo que ese caso se considera no aplicable.
 | `ventaMayor` | Registro ID 10 | Devuelve ese único registro | `null` |
 | `ticketPromedio` | `89545.45454545454` | Devuelve `20` | `0` |
 | `ventasPorCiudad` | Medellín: `356000` | Venta de Medellín con valor `20`: `20`; otra ciudad: `0` | `0` |
+
+## Métodos de arreglo, agrupaciones y ranking
+
+### Comparación entre ciclos y métodos
+
+| Par comparado | Qué hace la versión con métodos | Resultado de la verificación |
+| --- | --- | --- |
+| `totalVendido` / `totalVendidoM` | `map` transforma cada venta en su valor; `reduce` suma desde cero. | `OK` con el arreglo completo. |
+| `unidadesVendidas` / `unidadesVendidasM` | `map` extrae las cantidades; `reduce` las suma desde cero. | `OK` con el arreglo completo. |
+| `ventasPorCiudad` / `ventasPorCiudadM` | `filter` selecciona la ciudad normalizada; `map` calcula valores; `reduce` los suma desde cero. | `OK` para Medellín, incluyendo `medellín`. |
+
+### Las cinco preguntas sobre colecciones
+
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+| --- | --- | --- | --- | --- | --- |
+| `totalVendidoM` | Todas las ventas con `map`. | Nada. | Cada venta se convierte en cantidad por precio. | `reduce` suma los valores, iniciando en cero. | No agrupa; produce un total. |
+| `unidadesVendidasM` | Todas las ventas con `map`. | Nada. | Cada venta se convierte en su cantidad. | `reduce` suma unidades desde cero. | No agrupa; produce un total. |
+| `ventasPorCiudadM` | Las ventas con `filter`, luego las seleccionadas con `map`. | Ciudad igual tras `trim()` y `toLowerCase()`. | Cada venta coincidente se convierte en su valor. | `reduce` suma desde cero. | No agrupa; calcula una ciudad solicitada. |
+| `totalPorCiudad` | Todas las ventas con `reduce`. | No descarta ventas. | Normaliza la ciudad para usarla como clave. | Suma el valor de cada venta. | Diccionario por ciudad normalizada; devuelve el nombre visible y total, sin duplicar Medellín por capitalización. |
+| `unidadesPorProducto` | Todas las ventas con `reduce`. | No descarta ventas. | Usa el nombre del producto como clave. | Suma las cantidades por clave. | Diccionario cuyas claves son productos y cuyos valores son unidades. |
+| `topProductosPorValor` | Todas las ventas con `reduce`; luego recorre las entradas del diccionario. | `slice(0, k)` conserva solo los primeros `k` tras ordenar. | Suma dinero por producto y convierte las entradas en objetos. | Acumula el valor total generado por producto. | Agrupa por producto; ordena de mayor a menor y devuelve una copia limitada con `slice`, sin alterar `ventas`. |
+
+### Resultados de agrupación y ranking
+
+- `totalPorCiudad(ventas)`: Medellín `356000`, Bogotá `276000`, Cali `185000` y Pereira `168000`.
+- `unidadesPorProducto(ventas)`: Huila `7`, Nariño `6`, Prensa francesa `2`, Sierra `5` y Molino manual `1` unidades.
+- `topProductosPorValor(ventas, 3)`: Huila `294000`, Sierra `225000` y Prensa francesa `190000`, en ese orden.
+- `verificar.js` muestra `OK` para los tres pares ciclo/método y confirma que el arreglo de ventas conserva su orden.
