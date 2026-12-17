@@ -105,6 +105,66 @@ function totalPorCiudad(ventas) {
   }, {});
 }
 
+function totalVendidoInstrumentado(ventas, contador) {
+  let total = 0;
+  for (const venta of ventas) {
+    contador.operaciones += 1; // visita del elemento
+    total += valorVenta(venta);
+  }
+  return total;
+}
+
+function ventaMayorInstrumentada(ventas, contador) {
+  let mayor = null;
+  for (const venta of ventas) {
+    contador.operaciones += 1; // visita del elemento
+    contador.operaciones += 1; // comparación mayor === null
+    if (mayor === null) {
+      mayor = venta;
+    } else {
+      contador.operaciones += 1; // comparación entre valores de venta
+      if (valorVenta(venta) > valorVenta(mayor)) mayor = venta;
+    }
+  }
+  return mayor;
+}
+
+function totalPorCiudadInstrumentado(ventas, contador) {
+  const grupos = [];
+  for (const venta of ventas) {
+    contador.operaciones += 1; // visita del elemento
+    const clave = venta.ciudad.trim().toLowerCase();
+    let grupoEncontrado = null;
+
+    // Búsqueda lineal en los grupos existentes: en el peor caso puede
+    // comparar cada venta con todos los grupos ya creados.
+    for (const grupo of grupos) {
+      contador.operaciones += 1; // comparación de ciudades
+      if (grupo.clave === clave) {
+        grupoEncontrado = grupo;
+        break;
+      }
+    }
+
+    if (grupoEncontrado === null) {
+      grupoEncontrado = { clave, ciudad: venta.ciudad.trim(), total: 0 };
+      grupos.push(grupoEncontrado);
+    }
+    grupoEncontrado.total += valorVenta(venta);
+  }
+
+  return grupos.reduce((resultado, grupo) => {
+    contador.operaciones += 1; // visita del grupo al formar el resultado
+    resultado[grupo.ciudad] = grupo.total;
+    return resultado;
+  }, {});
+}
+
+function primeraVenta(ventas, contador) {
+  contador.operaciones += 1; // acceso al primer elemento
+  return ventas[0] || null;
+}
+
 function unidadesPorProducto(ventas) {
   const grupos = ventas.reduce((totales, venta) => {
     totales[venta.producto] = (totales[venta.producto] || 0) + venta.cantidad;
@@ -140,6 +200,10 @@ module.exports = {
   unidadesVendidasM,
   ventasPorCiudadM,
   totalPorCiudad,
+  totalVendidoInstrumentado,
+  ventaMayorInstrumentada,
+  totalPorCiudadInstrumentado,
+  primeraVenta,
   unidadesPorProducto,
   topProductosPorValor
 };

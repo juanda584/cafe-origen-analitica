@@ -1,4 +1,4 @@
-# Café Origen: motor de analítica v0.1
+# Café Origen: motor de analítica v0.2
 
 Proyecto de práctica para analizar ventas de Café Origen con ciclos y métodos
 de arreglos. Incluye indicadores, agrupaciones, ranking y un informe de
@@ -16,12 +16,18 @@ Desde la carpeta raíz del repositorio:
 node src/explorar.js
 node src/verificar.js
 node src/reporte.js
+node src/medir.js
 ```
 
 `reporte.js` presenta el resumen general, ventas por ciudad, unidades por
 producto, top 3 por valor y el resumen para un día con ventas y otro sin ventas.
 Los valores monetarios se muestran en pesos colombianos usando la configuración
 regional `es-CO`.
+
+`medir.js` genera datos de 100, 1.000, 10.000 y 100.000 ventas y presenta con
+`console.table` el conteo de operaciones de tres funciones instrumentadas y una
+función de acceso constante. Los datos generados conservan la estructura de
+`datos.js` y el script no modifica el historial original.
 
 ## Preguntas que responde el análisis
 
@@ -32,5 +38,5 @@ regional `es-CO`.
 - ¿Qué actividad hubo en una fecha específica, incluso si no hubo ventas?
 
 Las funciones principales están en `src/analitica.js`; los datos de ejemplo,
-en `src/datos.js`. La bitácora documenta decisiones, casos especiales y
-pruebas de depuración.
+en `src/datos.js`; el generador, en `src/generador.js`. La bitácora documenta
+decisiones, casos especiales, predicciones y resultados de medición.

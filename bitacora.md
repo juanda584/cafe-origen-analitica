@@ -132,3 +132,58 @@ existe una venta que evaluar, por lo que ese caso se considera no aplicable.
 Se ejecutó `node src/reporte.js` y se revisó que las cuatro secciones del informe
 muestren valores definidos, sin `NaN` ni `undefined`, y que el resumen diario
 incluya una fecha con ventas y otra sin ventas.
+
+## MiniReto v0.2: crecimiento de operaciones
+
+### Predicciones antes de medir
+
+El contador suma una operación por cada visita de elemento y por cada
+comparación explícita que realiza el algoritmo. En `ventaMayorInstrumentada`
+se cuentan por separado la visita, la comprobación de inicialización y la
+comparación de valores. `totalPorCiudadInstrumentado` usa una búsqueda lineal
+entre los grupos existentes y también cuenta la comparación de cada ciudad.
+
+| Función | Predicción si `n` se multiplica por 10 |
+| --- | --- |
+| `totalVendidoInstrumentado` | Cerca de 10 veces las operaciones: una visita por venta. |
+| `ventaMayorInstrumentada` | Cerca de 10 veces: recorre las ventas y compara cada valor con el máximo. |
+| `totalPorCiudadInstrumentado` | Con el catálogo fijo de cuatro ciudades, cerca de 10 veces. Si el número de ciudades distintas también crece con `n`, la búsqueda por grupos puede crecer cuadráticamente, cerca de 100 veces al multiplicar `n` por 10. |
+| `primeraVenta` | La misma cantidad: un acceso al primer elemento. |
+
+### Resultados de una ejecución
+
+`src/generador.js` crea ventas con la misma estructura que el Día 1, usando
+listas fijas de productos, precios y ciudades. El número de clientes posibles
+es `Math.floor(n / 3)`, con mínimo de uno; las cantidades aleatorias van de 1
+a 5. Como la selección es aleatoria, el conteo de `totalPorCiudadInstrumentado`
+puede variar un poco entre ejecuciones.
+
+| n | Total vendido | Venta mayor | Total por ciudad | Primera venta |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 100 | 299 | 343 | 1 |
+| 1.000 | 1.000 | 2.999 | 3.492 | 1 |
+| 10.000 | 10.000 | 29.999 | 34.829 | 1 |
+| 100.000 | 100.000 | 299.999 | 349.621 | 1 |
+
+Las operaciones de `totalVendidoInstrumentado` y `ventaMayorInstrumentada`
+crecieron exactamente 10 veces en cada salto de tamaño. `primeraVenta` se
+mantiene en una operación. En la ejecución registrada, el total por ciudad
+creció aproximadamente 10 veces, porque el generador limita las
+ciudades a cuatro. La función instrumentada es O(n × c), donde `c` es la
+cantidad de grupos: con este catálogo fijo es O(n), y en el peor caso general,
+si `c` puede crecer hasta `n`, es O(n²). La agrupación de producción
+`totalPorCiudad`, que usa un diccionario, evita esa búsqueda lineal por grupo.
+
+### Clasificación Big O
+
+| Función | Clasificación | Justificación |
+| --- | --- | --- |
+| `totalVendidoInstrumentado` | O(n) | Una visita por cada venta. |
+| `ventaMayorInstrumentada` | O(n) | Una pasada; el número de comparaciones por venta es constante. |
+| `totalPorCiudadInstrumentado` | O(n × c); peor caso O(n²) | Por venta busca linealmente entre `c` grupos; si los grupos crecen con `n`, hay dos recorridos anidados en el peor caso. |
+| `primeraVenta` | O(1) | Accede únicamente al índice cero. |
+
+La función constante se incluye como referencia. Con las listas fijas de este
+generador no se observa crecimiento cuadrático en los datos medidos; el caso
+cuadrático de `totalPorCiudadInstrumentado` corresponde a una entrada donde
+crece también la cantidad de ciudades distintas.
