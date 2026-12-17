@@ -187,3 +187,70 @@ La función constante se incluye como referencia. Con las listas fijas de este
 generador no se observa crecimiento cuadrático en los datos medidos; el caso
 cuadrático de `totalPorCiudadInstrumentado` corresponde a una entrada donde
 crece también la cantidad de ciudades distintas.
+
+## MiniReto: clientes recurrentes
+
+### Traza con cinco ventas
+
+Para la traza se usa el arreglo pequeño de clientes `C01, C02, C01, C03, C01`.
+El ciclo interno compara cada venta con las siguientes, por eso visita cada
+par una sola vez: `5 × 4 / 2 = 10` comparaciones de cliente.
+
+| `i` | Comparaciones del ciclo interno | Coincidencias y `includes` | Recurrentes al terminar |
+| ---: | --- | --- | --- |
+| 0 | C01/C02, C01/C01, C01/C03, C01/C01 | Coincide con C01 en `j=2` y se agrega; en `j=4`, `includes` compara una vez y evita duplicarlo. | C01 |
+| 1 | C02/C01, C02/C03, C02/C01 | Ninguna coincidencia. | C01 |
+| 2 | C01/C03, C01/C01 | Coincide en `j=4`; `includes` compara una vez y evita duplicarlo. | C01 |
+| 3 | C03/C01 | Ninguna coincidencia. | C01 |
+
+Hay 10 comparaciones entre pares de clientes y 2 comparaciones internas en
+`includes`: 12 comparaciones de cadenas en total para esta traza. El resultado
+es `["C01"]`. En las 12 ventas del Día 1, la función devuelve
+`["C01", "C02", "C03"]`.
+
+### Medición de tiempo
+
+Se generaron entradas nuevas con `generarVentas(n)` para cada tamaño. Los
+tiempos varían por la selección aleatoria y el equipo donde se ejecuta Node.js.
+
+| n | Clientes recurrentes hallados | Tiempo medido |
+| ---: | ---: | ---: |
+| 1.000 | 268 | 22,968 ms |
+| 2.000 | 535 | 40,002 ms |
+| 4.000 | 1.065 | 124,374 ms |
+| 8.000 | 2.164 | 471,374 ms |
+| 16.000 | 4.242 | 1.671,984 ms |
+| 100.000 | 26.735 | 141.951,513 ms (2 min 21,952 s) |
+
+Al duplicar el tamaño, en los tramos grandes el tiempo creció cerca de cuatro
+veces: de 4.000 a 8.000 ventas pasó de unos 124 ms a 471 ms; de 8.000 a
+16.000, de unos 471 ms a 1.672 ms. Esto concuerda con crecimiento cuadrático.
+La prueba de 100.000 ventas se ejecutó porque la proyección inicial desde
+16.000 era menor de dos minutos; el tiempo real fue mayor, así que esa
+proyección quedó corta.
+
+La función compara cada par de ventas con ciclos anidados, lo que por sí solo
+requiere `n(n-1)/2` comparaciones. Además, `recurrentes.includes(...)` vuelve
+a recorrer la lista de clientes hallados cada vez que encuentra una pareja
+coincidente. Ese costo oculto también puede crecer con `n` y aumenta el
+trabajo cuadrático. El código tarda más que lo que sugeriría contar solo las
+comparaciones del ciclo interno.
+
+### Estimación para un millón
+
+Usando la medición real de 100.000 como base y el crecimiento cuadrático, al
+multiplicar `n` por 10 el tiempo se multiplica aproximadamente por 100:
+
+- **100.000 ventas:** medido, aproximadamente **2 min 22 s**.
+- **1.000.000 de ventas:** estimado, aproximadamente **3 h 56 min** (`141,95 s × 100`).
+
+No se ejecutó la entrada de un millón; la estimación se deriva de la medición
+real. Esta duración muestra por qué el reporte anual se queda esperando.
+
+### Conclusión para la gerente
+
+El informe busca clientes repetidos comparando cada compra con muchas otras y
+vuelve a revisar la lista de clientes encontrados. Al crecer el historial,
+esas revisiones aumentan mucho más rápido que las ventas. En la prueba, 100.000
+ventas tardaron más de dos minutos; con un millón, la estimación es de casi
+cuatro horas. Por eso el reporte deja de ser práctico cuando el negocio crece.

@@ -17,6 +17,7 @@ node src/explorar.js
 node src/verificar.js
 node src/reporte.js
 node src/medir.js
+node src/medir_recurrentes.js
 ```
 
 `reporte.js` presenta el resumen general, ventas por ciudad, unidades por
@@ -28,6 +29,9 @@ regional `es-CO`.
 `console.table` el conteo de operaciones de tres funciones instrumentadas y una
 función de acceso constante. Los datos generados conservan la estructura de
 `datos.js` y el script no modifica el historial original.
+
+`medir_recurrentes.js` mide con `console.time` la búsqueda cuadrática de
+clientes recurrentes para cinco tamaños de entrada.
 
 ## Preguntas que responde el análisis
 
