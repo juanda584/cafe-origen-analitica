@@ -10,20 +10,73 @@
 | `producto` | `string` | Nombre del producto de la venta. |
 | `ciudad` | `string` | Ciudad registrada en la venta. |
 | `cantidad` | `number` | Número de unidades registradas en la venta. |
-| `precio` | `number` | Valor de la columna `precio` de la tabla original. |
+| `precio` | `number` | Precio por unidad de la venta. |
 
-## Casos borde detectados
+## Dos casos especiales identificados
 
 1. **Ciudad con distinta capitalización.** En la venta con ID 5 aparece
-   `medellín`. En las ventas con ID 1, 4 y 11 aparece `Medellín`.
-   Al agrupar por ciudad, usaré `Medellín` para ambas formas, así las
-   ventas de la misma ciudad quedarán en el mismo grupo.
-
+   `medellín`; en las ventas con ID 1, 4 y 11 aparece `Medellín`.
+   Para sumar la ciudad, quitaré los espacios de los extremos y compararé
+   ambos nombres en minúsculas.
 2. **Cantidad igual a cero.** La venta con ID 8 tiene `cantidad: 0`.
-   La contaré como registro del historial. Si el indicador mide cuántas
-   ventas tuvieron unidades vendidas, excluiré esa fila del conteo.
+   `unidadesVendidas` suma cero por ese registro. `ticketPromedio` excluye
+   registros con cantidad cero porque no son ventas válidas.
 
-3. **Clientes con varias compras.** El cliente `C01` aparece en las
-   ventas con ID 1, 4 y 11. Son tres ventas del mismo cliente.
-   Al contar clientes únicos, contaré cada código una sola vez.
-   En esta tabla hay 12 registros y 8 clientes únicos.
+## Plan en pseudocódigo
+
+| Función | Recorrido, condición y acumulador | Valor inicial y retorno |
+| --- | --- | --- |
+| `valorVenta(venta)` | No recorre. Multiplica cantidad por precio. | Devuelve `cantidad * precio`. |
+| `totalVendido(ventas)` | Recorre cada venta y suma `valorVenta(venta)`. | `total = 0`; devuelve el total. |
+| `unidadesVendidas(ventas)` | Recorre cada venta y suma su cantidad. | `unidades = 0`; devuelve las unidades. |
+| `ventaMayor(ventas)` | Recorre cada venta; si todavía no hay máximo o su valor es mayor, guarda el registro completo. | `mayor = null`; devuelve el registro o `null` si no hay ventas. |
+| `ticketPromedio(ventas)` | Recorre y, solo si `cantidad > 0`, suma el valor y aumenta el contador de ventas válidas. | Total y contador inician en `0`; devuelve `total / ventasValidas`, o `0` si el contador es cero. |
+| `ventasPorCiudad(ventas, ciudad)` | Normaliza la ciudad buscada y cada ciudad con `trim().toLowerCase()`. Si coinciden, suma el valor de la venta. | `total = 0`; devuelve el total de la ciudad, o `0` si no hay coincidencias. |
+
+## Tabla de traza manual: `totalVendido`
+
+Se sigue el acumulador al procesar las primeras tres ventas del arreglo.
+
+| Venta | Cálculo | Total acumulado |
+| --- | --- | ---: |
+| Inicio | — | 0 |
+| ID 1 | `2 * 42000 = 84000` | 84000 |
+| ID 2 | `1 * 26000 = 26000` | 110000 |
+| ID 3 | `1 * 95000 = 95000` | 205000 |
+
+En la siguiente traza de `ticketPromedio`, las tres cantidades son mayores
+que cero, así que cada venta se cuenta como válida.
+
+| Venta | Valor sumado | Total acumulado | Ventas válidas |
+| --- | ---: | ---: | ---: |
+| Inicio | — | 0 | 0 |
+| ID 1 | 84000 | 84000 | 1 |
+| ID 2 | 26000 | 110000 | 2 |
+| ID 3 | 95000 | 205000 | 3 |
+
+Al terminar, el promedio es `205000 / 3 = 68333.33333333333`.
+
+## Resultados con los datos completos
+
+- `totalVendido(ventas)`: `985000`.
+- `unidadesVendidas(ventas)`: `21`.
+- `ventaMayor(ventas)`: registro con ID `10` (valor `168000`).
+- `ticketPromedio(ventas)`: `89545.45454545454` (985000 dividido entre 11 ventas válidas).
+- `ventasPorCiudad(ventas, "Medellín")`: `356000`, incluyendo la fila escrita como `medellín`.
+
+## Comportamiento con tres entradas
+
+Se consideran arreglo completo, arreglo de un elemento y arreglo vacío.
+Para `ventaMayor`, el arreglo vacío devuelve `null`; para las funciones que
+suman, devuelve `0`. `valorVenta` recibe una venta, no un arreglo: con una
+venta devuelve su cantidad por precio. Para probarla con arreglo vacío no
+existe una venta que evaluar, por lo que ese caso se considera no aplicable.
+
+| Función | Completo | Un elemento | Vacío |
+| --- | --- | --- | --- |
+| `valorVenta` | Se evalúa cada registro, por ejemplo ID 1: `84000`. | `{ cantidad: 2, precio: 10 }` devuelve `20`. | No aplicable: no existe argumento `venta`. |
+| `totalVendido` | `985000` | `{ cantidad: 2, precio: 10 }` devuelve `20`. | `0` |
+| `unidadesVendidas` | `21` | `{ cantidad: 2, precio: 10 }` devuelve `2`. | `0` |
+| `ventaMayor` | Registro ID 10 | Devuelve ese único registro | `null` |
+| `ticketPromedio` | `89545.45454545454` | Devuelve `20` | `0` |
+| `ventasPorCiudad` | Medellín: `356000` | Venta de Medellín con valor `20`: `20`; otra ciudad: `0` | `0` |
