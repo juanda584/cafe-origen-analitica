@@ -52,6 +52,10 @@ function ticketPromedio(ventas) {
   return total / ventasValidas;
 }
 
+function ventasDelDia(ventas, fecha) {
+  return ventas.filter((venta) => venta.fecha === fecha);
+}
+
 function ventasPorCiudad(ventas, ciudad) {
   let total = 0;
   const ciudadBuscada = ciudad.trim().toLowerCase();
@@ -130,6 +134,7 @@ module.exports = {
   unidadesVendidas,
   ventaMayor,
   ticketPromedio,
+  ventasDelDia,
   ventasPorCiudad,
   totalVendidoM,
   unidadesVendidasM,

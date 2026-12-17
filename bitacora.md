@@ -108,3 +108,27 @@ existe una venta que evaluar, por lo que ese caso se considera no aplicable.
 - `unidadesPorProducto(ventas)`: Huila `7`, Nariño `6`, Prensa francesa `2`, Sierra `5` y Molino manual `1` unidades.
 - `topProductosPorValor(ventas, 3)`: Huila `294000`, Sierra `225000` y Prensa francesa `190000`, en ese orden.
 - `verificar.js` muestra `OK` para los tres pares ciclo/método y confirma que el arreglo de ventas conserva su orden.
+
+## Depuración para la versión v0.1
+
+### Caso 1: ciudad duplicada por capitalización
+
+- **Síntoma:** Bogotá aparece en dos grupos aunque ambas filas representan la misma ciudad.
+- **Entrada que lo produce:** ventas de prueba con `ciudad: "Bogotá"` y `ciudad: "BOGOTÁ"`.
+- **Hipótesis:** el agrupamiento usa el texto original como clave, por lo que las diferencias entre mayúsculas y minúsculas generan claves distintas.
+- **Prueba realizada:** se llamó `totalPorCiudad` con ambas filas y se comprobó que devuelve una sola propiedad de ciudad con el total combinado.
+- **Causa:** agrupar por la etiqueta visible sin normalizar primero la clave.
+- **Corrección:** `totalPorCiudad` agrupa usando `trim().toLowerCase()` como clave interna y presenta un solo nombre visible. Con los datos actuales devuelve cuatro ciudades.
+
+### Caso 2: ticket promedio `NaN` en una fecha sin ventas
+
+- **Síntoma:** el ticket promedio aparece como `NaN` cuando se filtran las ventas de un día vacío.
+- **Entrada que lo produce:** `ventasDelDia(ventas, "2026-09-07")`, que devuelve `[]`.
+- **Hipótesis:** se divide el total entre la cantidad de ventas sin comprobar que el divisor sea mayor que cero.
+- **Prueba realizada:** se pasó el arreglo vacío a `ticketPromedio` y se verificó que devuelve `0`; el reporte muestra cero registros, cero unidades, `$0` de venta y `$0` de ticket.
+- **Causa:** dividir `0 / 0` produce `NaN` en JavaScript.
+- **Corrección:** `ticketPromedio` devuelve `0` si no hay ventas válidas. `ventasDelDia` devuelve un arreglo vacío válido y el reporte muestra ese caso sin error.
+
+Se ejecutó `node src/reporte.js` y se revisó que las cuatro secciones del informe
+muestren valores definidos, sin `NaN` ni `undefined`, y que el resumen diario
+incluya una fecha con ventas y otra sin ventas.
