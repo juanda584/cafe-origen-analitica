@@ -391,3 +391,68 @@ y usa un solo mapa de conteos más la salida. En la medición de 100.000 Map fue
 unos 2,7 ms más rápido; Set mantiene dos conjuntos además de la lista. Ambas
 soluciones usan O(n) memoria en el peor caso y O(n) tiempo esperado; la
 original se conserva solo para comparación.
+
+## MiniReto: análisis de campaña de fin de año
+
+### Método de resolución
+
+1. **Entender entradas, salidas y restricciones.** El catálogo es una lista de
+   productos con nombre y precio. `comboRegalo` y `comboRegaloOptimizado`
+   reciben un valor objetivo y devuelven dos productos distintos o `null`.
+   `productoEstrellaPorCiudad` devuelve un objeto ciudad→nombre de producto.
+   `primerClienteUnico` devuelve el primer código de cliente con exactamente
+   una compra, respetando el orden original, o `null`.
+2. **Ejemplos y bordes.** Para `$87.000`, el par es Huila 500 g (`$42.000`) y
+   Sierra 500 g (`$45.000`). Para `$61.000`, es Nariño 250 g (`$26.000`) y la
+   taza (`$35.000`). `$99.999` no tiene combinación; un catálogo vacío también
+   devuelve `null`. Con ventas vacías, las estrellas son `{}` y el primer
+   cliente único es `null`. En un empate de productos estrella gana el primero
+   que apareció; una fila de venta cuenta como aparición aunque tenga cantidad
+   cero, porque se cuentan registros del historial.
+3. **Fuerza bruta.** `comboRegalo` revisa todos los pares distintos con `i < j`.
+   Para m productos hace m(m−1)/2 comparaciones en el peor caso: con los ocho
+   productos del catálogo son 28. Su tiempo es O(m²) y su espacio auxiliar O(1).
+4. **Idea optimizada.** `comboRegaloOptimizado` guarda en un `Map` los precios
+   ya visitados. Para cada producto calcula `valor - precio` y pregunta si ese
+   complemento ya está en el mapa. Así hace un recorrido esperado O(m), usando
+   O(m) espacio. Las otras funciones cuentan con Map: productos por ciudad y
+   compras por cliente.
+5. **Implementar y comprobar.** Se comparan las dos versiones de combo para
+   `$87.000`, `$61.000` y `$99.999`; los resultados son iguales. En el Día 1,
+   el producto estrella es Huila 500 g en Medellín, Nariño 250 g en Bogotá,
+   Prensa francesa en Cali y Huila 500 g en Pereira. El primer cliente único
+   es C04. Los empates conservan el primer producto visto; las ciudades se
+   agrupan ignorando mayúsculas y espacios de los extremos.
+6. **Medir y concluir.** `src/medir_rendimiento.js` registra los nuevos
+   indicadores con 10.000 ventas y el combo con el catálogo de ocho productos.
+   En el ensayo registrado, la búsqueda Map terminó el combo de `$87.000` en
+   una sola pasada. El informe `RENDIMIENTO.md` registra también los tiempos
+   observados; para un catálogo tan pequeño el tiempo de arranque de Map puede
+   hacer que la fuerza bruta tarde menos, pero Map escala mejor si el catálogo
+   crece.
+
+### Traza de `comboRegaloOptimizado(catalogo, 87000)`
+
+| Producto visitado | Precio | Complemento buscado | Contenido relevante del Map | Acción |
+| --- | ---: | ---: | --- | --- |
+| Origen Nariño 250 g | 26.000 | 61.000 | Vacío | No encuentra; guarda precio 26.000. |
+| Origen Huila 500 g | 42.000 | 45.000 | 26.000 → Nariño | No encuentra; guarda precio 42.000. |
+| Origen Sierra 500 g | 45.000 | 42.000 | 26.000 → Nariño; 42.000 → Huila | Encuentra Huila; devuelve Huila y Sierra por 87.000. |
+
+La versión de fuerza bruta comprueba primero los siete pares que empiezan con
+Nariño; el octavo par (Huila + Sierra) suma `$87.000`. Si no existe solución,
+revisa los 28 pares del catálogo completo.
+
+### Complejidad de las funciones de campaña
+
+| Función | Tiempo | Espacio adicional | Justificación |
+| --- | --- | --- | --- |
+| `comboRegalo` | O(m²) | O(1), sin contar el par devuelto | Dos ciclos visitan todos los pares posibles. |
+| `comboRegaloOptimizado` | O(m) esperado | O(m) | Recorre el catálogo una vez y guarda precios en Map. |
+| `productoEstrellaPorCiudad` | O(n + g) esperado | O(g + c), peor O(n) | Cuenta registros por combinación ciudad-producto y luego busca el máximo de cada grupo. |
+| `primerClienteUnico` | O(n + d) esperado | O(d) | Cuenta clientes en la primera pasada y busca el primero con conteo uno en la segunda. |
+
+Aquí `m` es el tamaño del catálogo, `n` el número de ventas, `g` las
+combinaciones distintas ciudad-producto y `d` los clientes distintos. Los Map
+dan búsqueda O(1) promedio. En el Día 1 las ciudades se normalizan, y si hay
+empate el orden de inserción del Map conserva el primer producto registrado.

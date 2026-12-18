@@ -277,6 +277,88 @@ function topProductosPorValor(ventas, k) {
     .slice(0, k);
 }
 
+function comboRegalo(catalogo, valor) {
+  for (let i = 0; i < catalogo.length; i += 1) {
+    for (let j = i + 1; j < catalogo.length; j += 1) {
+      if (
+        catalogo[i].producto !== catalogo[j].producto &&
+        catalogo[i].precio + catalogo[j].precio === valor
+      ) {
+        return [catalogo[i], catalogo[j]];
+      }
+    }
+  }
+
+  return null;
+}
+
+function comboRegaloOptimizado(catalogo, valor) {
+  const productosPorPrecio = new Map();
+
+  for (const producto of catalogo) {
+    const complemento = valor - producto.precio;
+    if (productosPorPrecio.has(complemento)) {
+      const productoAnterior = productosPorPrecio.get(complemento);
+      if (productoAnterior.producto !== producto.producto) {
+        return [productoAnterior, producto];
+      }
+    }
+    productosPorPrecio.set(producto.precio, producto);
+  }
+
+  return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+  const grupos = new Map();
+
+  for (const venta of ventas) {
+    const ciudadVisible = venta.ciudad.trim();
+    const claveCiudad = ciudadVisible.toLowerCase();
+    let grupo = grupos.get(claveCiudad);
+
+    if (!grupo) {
+      grupo = { ciudad: ciudadVisible, productos: new Map() };
+      grupos.set(claveCiudad, grupo);
+    }
+
+    const apariciones = grupo.productos.get(venta.producto) || 0;
+    grupo.productos.set(venta.producto, apariciones + 1);
+  }
+
+  const estrellas = {};
+  for (const grupo of grupos.values()) {
+    let productoEstrella = null;
+    let maxApariciones = 0;
+
+    for (const [producto, apariciones] of grupo.productos) {
+      if (apariciones > maxApariciones) {
+        productoEstrella = producto;
+        maxApariciones = apariciones;
+      }
+    }
+
+    estrellas[grupo.ciudad] = productoEstrella;
+  }
+
+  return estrellas;
+}
+
+function primerClienteUnico(ventas) {
+  const compras = new Map();
+
+  for (const venta of ventas) {
+    const cantidad = compras.get(venta.cliente) || 0;
+    compras.set(venta.cliente, cantidad + 1);
+  }
+
+  for (const venta of ventas) {
+    if (compras.get(venta.cliente) === 1) return venta.cliente;
+  }
+
+  return null;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -301,5 +383,9 @@ module.exports = {
   totalPorCiudadInstrumentado,
   primeraVenta,
   unidadesPorProducto,
-  topProductosPorValor
+  topProductosPorValor,
+  comboRegalo,
+  comboRegaloOptimizado,
+  productoEstrellaPorCiudad,
+  primerClienteUnico
 };

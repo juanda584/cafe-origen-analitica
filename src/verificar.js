@@ -1,4 +1,5 @@
 const ventas = require("./datos.js");
+const catalogo = require("./catalogo.js");
 const analitica = require("./analitica.js");
 const { generarVentas } = require("./generador.js");
 
@@ -87,3 +88,58 @@ if (JSON.stringify(clientesDia1) !== JSON.stringify(["C01", "C02", "C03"])) {
   throw new Error("El resultado esperado del Día 1 debe ser C01, C02 y C03");
 }
 verificarVersionesClientes(generarVentas(5000), "5.000 ventas generadas");
+
+function nombresCombo(combo) {
+  return combo ? combo.map((producto) => producto.producto) : null;
+}
+
+for (const valor of [87000, 61000, 99999]) {
+  const fuerzaBruta = nombresCombo(analitica.comboRegalo(catalogo, valor));
+  const optimizado = nombresCombo(analitica.comboRegaloOptimizado(catalogo, valor));
+  if (JSON.stringify(fuerzaBruta) !== JSON.stringify(optimizado)) {
+    throw new Error(`Las búsquedas de combo difieren para ${valor}`);
+  }
+}
+if (JSON.stringify(nombresCombo(analitica.comboRegaloOptimizado(catalogo, 87000))) !==
+    JSON.stringify(["Origen Huila 500 g", "Origen Sierra 500 g"])) {
+  throw new Error("El combo de 87.000 debe ser Huila 500 g y Sierra 500 g");
+}
+if (JSON.stringify(nombresCombo(analitica.comboRegaloOptimizado(catalogo, 61000))) !==
+    JSON.stringify(["Origen Nariño 250 g", "Taza de cerámica"])) {
+  throw new Error("El combo de 61.000 debe ser Nariño 250 g y Taza de cerámica");
+}
+if (analitica.comboRegalo([], 0) !== null || analitica.comboRegaloOptimizado(catalogo, 99999) !== null) {
+  throw new Error("Un catálogo vacío o sin combinación debe devolver null");
+}
+console.log("combos de regalo: OK");
+
+const estrellasDia1 = analitica.productoEstrellaPorCiudad(ventas);
+const estrellasEsperadas = {
+  Medellín: "Origen Huila 500 g",
+  Bogotá: "Origen Nariño 250 g",
+  Cali: "Prensa francesa",
+  Pereira: "Origen Huila 500 g"
+};
+if (JSON.stringify(estrellasDia1) !== JSON.stringify(estrellasEsperadas)) {
+  throw new Error("Los productos estrella del Día 1 no coinciden");
+}
+if (analitica.productoEstrellaPorCiudad([]) &&
+    Object.keys(analitica.productoEstrellaPorCiudad([])).length !== 0) {
+  throw new Error("Sin ventas, las estrellas por ciudad deben ser un objeto vacío");
+}
+const empate = analitica.productoEstrellaPorCiudad([
+  { ciudad: " Cali ", producto: "Producto A" },
+  { ciudad: "Cali", producto: "Producto B" }
+]);
+if (empate.Cali !== "Producto A") throw new Error("El empate debe conservar el primer producto visto");
+console.log("producto estrella por ciudad: OK");
+
+if (analitica.primerClienteUnico(ventas) !== "C04") {
+  throw new Error("El primer cliente único del Día 1 debe ser C04");
+}
+if (analitica.primerClienteUnico([]) !== null || analitica.primerClienteUnico([
+  { cliente: "C01" }, { cliente: "C01" }
+]) !== null) {
+  throw new Error("Sin cliente único, se debe devolver null");
+}
+console.log("primer cliente único: OK");

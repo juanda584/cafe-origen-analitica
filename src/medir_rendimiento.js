@@ -1,4 +1,5 @@
 const analitica = require("./analitica.js");
+const catalogo = require("./catalogo.js");
 const { generarVentas } = require("./generador.js");
 
 const N = 10000;
@@ -11,7 +12,7 @@ function mediana(numeros) {
   return ordenados[Math.floor(ordenados.length / 2)];
 }
 
-function medir(nombre, ejecutar, repeticiones = 5) {
+function medir(nombre, ejecutar, repeticiones = 5, tamano = N) {
   const tiempos = [];
   let salida;
 
@@ -23,7 +24,7 @@ function medir(nombre, ejecutar, repeticiones = 5) {
 
   resultados.push({
     funcion: nombre,
-    n: N,
+    n: tamano,
     medianaMs: Number(mediana(tiempos).toFixed(4)),
     repeticiones
   });
@@ -58,6 +59,10 @@ medir("totalPorCiudadInstrumentado", () => analitica.totalPorCiudadInstrumentado
 medir("primeraVenta", () => analitica.primeraVenta(ventas, { operaciones: 0 }));
 medir("unidadesPorProducto", () => analitica.unidadesPorProducto(ventas));
 medir("topProductosPorValor", () => analitica.topProductosPorValor(ventas, 3));
+medir("comboRegalo", () => analitica.comboRegalo(catalogo, 87000), 5, catalogo.length);
+medir("comboRegaloOptimizado", () => analitica.comboRegaloOptimizado(catalogo, 87000), 5, catalogo.length);
+medir("productoEstrellaPorCiudad", () => analitica.productoEstrellaPorCiudad(ventas));
+medir("primerClienteUnico", () => analitica.primerClienteUnico(ventas));
 
-console.log(`Mediciones con ${N.toLocaleString("es-CO")} ventas; tiempos en ms (mediana).`);
+console.log(`Mediciones con ${N.toLocaleString("es-CO")} ventas (combos con catálogo de ${catalogo.length}); tiempos en ms (mediana).`);
 console.table(resultados);
