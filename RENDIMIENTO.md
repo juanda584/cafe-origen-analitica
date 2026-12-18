@@ -188,3 +188,44 @@ una vez y cuenta con Map; `clientesRecurrentesMap` selecciona los conteos
 mayores que uno. Esto cambia el trabajo esperado de la búsqueda de pares y
 `includes` a dos recorridos lineales. El costo es memoria adicional O(d) para
 guardar el conteo de cada cliente distinto y O(u) para la lista devuelta.
+
+## Comparación del reporte v0.1 y v1.0
+
+`node src/medir_reportes.js` toma la mediana de cinco ejecuciones por tamaño.
+Cada repetición genera el historial aleatorio y calcula las secciones de cada
+versión; para v1.0 también construye el informe con la salida de consola
+silenciada durante la medición. v0.1 representa las secciones iniciales
+(resumen, ciudades, productos, top y resumen diario); v1.0 añade los análisis
+de clientes, campaña y semana. Esta comparación mide preparación y análisis,
+no solo una función aislada. Entorno: Node.js v26.13.0, Linux x64.
+
+| Ventas | Reporte v0.1 (ms) | Reporte v1.0 (ms) |
+| ---: | ---: | ---: |
+| 10.000 | 6,74 | 10,82 |
+| 100.000 | 61,93 | 101,29 |
+
+La versión final tarda más porque calcula más indicadores; aun así, el informe
+de 100.000 ventas tomó 101,29 ms en la mediana registrada, muy por debajo de
+cinco segundos. El crecimiento observado entre 10.000 y 100.000 fue cercano a
+10 veces para ambas versiones, compatible con los recorridos lineales de sus
+funciones de ventas. Los datos son aleatorios y los tiempos dependen del equipo;
+se reproducen con `node src/medir_reportes.js`.
+
+## Complejidad espacial de las funciones de producción
+
+| Función | Tiempo | Espacio adicional | Motivo |
+| --- | --- | --- | --- |
+| `totalPorCiudad` | O(n + c) esperado | O(c) | Diccionario de totales por ciudad normalizada. |
+| `unidadesPorProducto` | O(n + p) | O(p) | Diccionario con unidades por producto. |
+| `topProductosPorValor` | O(n + p log p) | O(p) | Agrupa y ordena los p productos, no las n ventas. |
+| `clientesRecurrentes` | O(n + d) esperado | O(d + u) | Map de compras y lista de clientes recurrentes. |
+| `productoEstrellaPorCiudad` | O(n + g) esperado | O(g + c) | Frecuencias Map por ciudad y producto. |
+| `comboRegaloOptimizado` | O(m) esperado | O(m) | Guarda precios visitados para buscar complementos. |
+| `primerClienteUnico` | O(n + d) esperado | O(d) | Map de frecuencias y segundo recorrido en orden. |
+| `mejorSemana` | O(n) | O(1) | Ventana deslizante, sin arreglos intermedios. |
+| `ventasDelDia` | O(n) | O(k), peor O(n) | Filtra una fecha y devuelve solo coincidencias. |
+
+El reporte final no ejecuta las implementaciones cuadráticas de referencia
+(`clientesRecurrentesOriginal`, `comboRegalo` ni `mejorSemanaBruta`).
+`parMasCercano` tampoco se usa en las secciones finales del informe; si se
+invoca por separado, ordenar una copia cuesta O(m log m) tiempo y O(m) espacio.

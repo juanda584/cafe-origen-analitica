@@ -527,3 +527,44 @@ En la ejecución registrada, con 100.000 días generados la versión bruta tard�
 ilustra que la ventana evita recalcular k elementos por cada posición, aunque
 con k fijo ambas clases son lineales. `src/medir_ventana_punteros.js` reproduce
 la comparación y registra también el par de $100.000.
+
+## Cierre de la semana: resumen de los 12 MiniRetos
+
+| MiniReto | Aporte al motor | Estrategia aplicada |
+| --- | --- | --- |
+| 1. Primer tueste: repositorio y datos | Modelo del historial y sus casos borde. | Inspeccionar estructura, propiedades y muestras antes de programar; conservar el arreglo como base común. |
+| 2. Los números del día | Indicadores básicos. | Recorridos simples, acumuladores con cero y control del divisor vacío en el promedio. |
+| 3. Del ciclo al método | Comparación de ciclos con `map`, `filter` y `reduce`. | Mantener versiones equivalentes y verificarlas con los mismos datos. |
+| 4. Analítica v0.1 | Primer reporte de consola y depuración. | Componer indicadores existentes y reproducir errores con entradas pequeñas. |
+| 5. ¿Cuánto cuesta cada reporte? | Generador y contador de operaciones. | Instrumentar visitas/comparaciones, variar n y contrastar crecimiento observado con Big O. |
+| 6. El reporte que se volvió lento | Diagnóstico de clientes recurrentes. | Medir tamaños crecientes, reconocer ciclos anidados y formular la hipótesis cuadrática. |
+| 7. Tiempo, memoria y cadenas | Comparación de recorridos y arreglos intermedios. | Contar recorridos y estructuras temporales; elegir entre legibilidad y memoria con evidencia. |
+| 8. Analítica v0.2 | Informe de complejidad temporal y espacial. | Justificar cada clase por el código, medir, proyectar con cautela y ordenar los riesgos. |
+| 9. Clientes recurrentes en tiempo lineal | Sustitución del algoritmo cuadrático. | Contar compras con `Map` en una pasada y extraer recurrentes; comparar contra fuerza bruta y Set. |
+| 10. Combos de regalo y frecuencias | Complementos, productos estrella y cliente único. | Guardar precios vistos con `Map`; contar frecuencias y resolver bordes/empates explícitamente. |
+| 11. La mejor racha y el presupuesto | Ventana de siete días y par bajo presupuesto. | Reutilizar suma con ventana deslizante; ordenar una copia y recorrer extremos con dos punteros. |
+| 12. Entrega v1.0 | Reporte integrado, documentación y comparación final. | Reutilizar implementaciones optimizadas, medir reportes completos, revisar salida de 100.000 ventas y documentar complejidad y producto. |
+
+### Cierre del producto v1.0
+
+`src/reporte.js` integra resumen, ciudades, productos, clientes recurrentes,
+producto estrella, combo de regalo, cliente para cupón, mejor semana y actividad
+diaria. Sin argumento usa las 12 ventas reales de `src/datos.js`; con un entero
+positivo genera ese número de ventas. El resumen de actividad toma la fecha del
+primer registro generado y conserva el día sin ventas de referencia para
+mostrar el comportamiento del caso vacío.
+
+La medición `node src/medir_reportes.js` registró medianas de 6,74 ms (v0.1) y
+10,82 ms (v1.0) con 10.000 ventas; con 100.000 registró 61,93 ms y 101,29 ms,
+respectivamente. Incluye la generación aleatoria, los cálculos del reporte y
+la construcción del texto con la salida silenciada. El comando de entrega
+`node src/reporte.js 100000` también se ejecutó completo; tardó alrededor de
+0,1 s en esta máquina y presentó todas las secciones. `node src/verificar.js`
+terminó con todos los indicadores marcados `OK`.
+
+La comparación muestra el costo agregado de las nuevas secciones; no representa
+una degradación inesperada de un solo algoritmo. El reporte final evita las
+implementaciones cuadráticas originales y las mediciones deben repetirse en el
+equipo de despliegue. El README explica comandos, preguntas y estructura. No se
+creó commit ni se hizo push; queda pendiente que la persona responsable registre
+el lanzamiento manualmente.
