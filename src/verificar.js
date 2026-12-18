@@ -1,5 +1,6 @@
 const ventas = require("./datos.js");
 const analitica = require("./analitica.js");
+const { generarVentas } = require("./generador.js");
 
 function totalVendidoCiclo(ventas) {
   let total = 0;
@@ -45,3 +46,12 @@ console.log(`orden original de ventas: ${JSON.stringify(ventas) === original ? "
 console.log("totalPorCiudad:", analitica.totalPorCiudad(ventas));
 console.log("unidadesPorProducto:", analitica.unidadesPorProducto(ventas));
 console.log("top 3 productos por valor:", analitica.topProductosPorValor(ventas, 3));
+
+const ventasGeneradas = generarVentas(10000);
+const ciudadGenerada = "bogotá";
+const totalCiudadCadena = analitica.totalCiudadCadena(ventasGeneradas, ciudadGenerada);
+const totalCiudadUnaPasada = analitica.totalCiudadUnaPasada(ventasGeneradas, ciudadGenerada);
+if (totalCiudadCadena !== totalCiudadUnaPasada) {
+  throw new Error("Las dos versiones de totalCiudad dieron resultados distintos");
+}
+console.log("totalCiudad con 10.000 ventas: OK");

@@ -254,3 +254,61 @@ vuelve a revisar la lista de clientes encontrados. Al crecer el historial,
 esas revisiones aumentan mucho más rápido que las ventas. En la prueba, 100.000
 ventas tardaron más de dos minutos; con un millón, la estimación es de casi
 cuatro horas. Por eso el reporte deja de ser práctico cuando el negocio crece.
+
+## MiniReto: complejidad espacial
+
+### Comparación de `totalCiudad`
+
+Se compararon las funciones con `generarVentas(10000)` y la ciudad `"bogotá"`.
+Ambas devuelven el mismo total; `src/verificar.js` realiza esta comprobación.
+
+| Versión | Recorridos de colecciones | Arreglos intermedios | Memoria adicional |
+| --- | --- | --- | --- |
+| `totalCiudadCadena` | Hasta cuatro etapas: `map` y `filter` recorren n elementos; el segundo `map` y `reduce` recorren las coincidencias. | Tres: el primer `map`, `filter` y segundo `map`. | O(n), porque en el peor caso cada arreglo puede guardar n elementos. |
+| `totalCiudadUnaPasada` | Un ciclo sobre `ventas`, n visitas. | Ninguno. | O(1): solo variables para la ciudad y el acumulador. |
+
+Las dos versiones son O(n) en tiempo. La cadena se puede expresar como
+O(n + n + k + k), donde `k` es la cantidad de ventas de la ciudad; al quitar
+constantes queda O(n). La versión de un ciclo hace O(n) trabajo. Las constantes
+de la cadena no cambian la clase Big O, aunque sí implican más visitas y
+arreglos temporales en la práctica.
+
+**Decisión:** usar `totalCiudadUnaPasada` cuando el motor necesite consultar
+una ciudad. Hace el mismo trabajo en una pasada y no crea arreglos temporales,
+lo cual conviene para el servidor con memoria limitada. Se conserva
+`totalCiudadCadena` como versión didáctica: expresa con claridad la secuencia
+de transformar, filtrar, transformar y sumar.
+
+### Complejidad espacial de las funciones del motor
+
+La tabla incluye la memoria adicional usada durante la llamada y el resultado
+que la función devuelve. `n` es la cantidad de ventas; `k`, las coincidencias;
+`c`, la cantidad de ciudades distintas; `p`, la cantidad de productos
+distintos; `u`, los clientes recurrentes distintos.
+
+| Función | Complejidad espacial | Motivo |
+| --- | --- | --- |
+| `valorVenta` | O(1) | Solo calcula y devuelve un número. |
+| `totalVendido` | O(1) | Acumulador escalar; recorre sin copiar ventas. |
+| `unidadesVendidas` | O(1) | Acumulador escalar. |
+| `ventaMayor` | O(1) | Conserva una referencia al registro máximo. |
+| `ticketPromedio` | O(1) | Total y contador escalares. |
+| `ventasDelDia` | O(k), peor O(n) | `filter` crea el arreglo de ventas del día. |
+| `clientesRecurrentes` | O(u), peor O(n) | El resultado guarda los clientes recurrentes; `includes` no crea otra colección. |
+| `ventasPorCiudad` | O(1) | Acumulador, sin arreglo nuevo. |
+| `totalVendidoM` | O(n) | `map` crea un arreglo con el valor de cada venta. |
+| `unidadesVendidasM` | O(n) | `map` crea un arreglo de cantidades. |
+| `ventasPorCiudadM` | O(k), peor O(n) | `filter` y `map` crean dos arreglos de coincidencias. |
+| `totalCiudadCadena` | O(n) | Crea tres arreglos intermedios, cada uno de hasta n elementos. |
+| `totalCiudadUnaPasada` | O(1) | No guarda colecciones adicionales. |
+| `totalPorCiudad` | O(c), peor O(n) | Diccionario de grupos, lista de valores y objeto de salida. |
+| `totalVendidoInstrumentado` | O(1) | Contador y acumulador escalares; el contador lo recibe el llamador. |
+| `ventaMayorInstrumentada` | O(1) | Contador y referencia al máximo. |
+| `totalPorCiudadInstrumentado` | O(c), peor O(n) | Guarda los grupos y construye el objeto de salida. |
+| `primeraVenta` | O(1) | Devuelve una referencia al primer registro. |
+| `unidadesPorProducto` | O(p), peor O(n) | Crea el diccionario de productos, entradas intermedias y el objeto final. |
+| `topProductosPorValor` | O(p), peor O(n) | Guarda totales, entradas y objetos ordenables antes de devolver k resultados. |
+
+Las agrupaciones usan espacio proporcional a la cantidad de categorías, no
+necesariamente al número total de ventas. En el peor caso cada venta puede
+pertenecer a una categoría distinta y entonces `c`, `p` o `u` llegan a n.
