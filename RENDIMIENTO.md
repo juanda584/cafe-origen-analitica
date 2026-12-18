@@ -9,9 +9,9 @@ Node.js v26.13.0, Linux x64. Los tiempos están en milisegundos y son una
 referencia del entorno, no una garantía para otros equipos.
 
 Se ejecutó `node src/medir_rendimiento.js`. El script genera un arreglo de
-10.000 ventas, mide cinco ejecuciones por función y presenta la mediana; por el
-costo de la función de clientes recurrentes se toma una ejecución. Para
-`valorVenta`, se cronometra una llamada por cada una de las 10.000 ventas.
+10.000 ventas y presenta la mediana de cinco ejecuciones; para la versión
+original cuadrática se toma una ejecución. Para `valorVenta`, se cronometra una
+llamada por cada una de las 10.000 ventas.
 También se ejecutó `node src/medir.js` en el MiniReto de operaciones. La memoria
 espacial de las tablas incluye estructuras creadas por la función y su
 resultado, pero no cuenta el arreglo `ventas` recibido.
@@ -19,32 +19,36 @@ resultado, pero no cuenta el arreglo `ventas` recibido.
 ## Complejidad y evidencia con 10.000 ventas
 
 En las columnas espaciales, `k` es la cantidad de coincidencias, `c` las
-ciudades distintas, `p` los productos distintos y `u` los clientes recurrentes
-distintos. Para `totalPorCiudadInstrumentado`, `c` es el número de grupos que
-se comparan linealmente.
+ciudades distintas, `p` los productos distintos, `d` los clientes distintos y
+`u` los clientes recurrentes distintos. Para `totalPorCiudadInstrumentado`,
+`c` es el número de grupos que se comparan linealmente.
 
 | Función | Qué hace | Tiempo | Espacio | Justificación | Medición con 10.000 ventas |
 | --- | --- | --- | --- | --- | ---: |
-| `valorVenta` | Calcula cantidad por precio. | O(1) por llamada | O(1) | Dos campos y una multiplicación. | 0,2897 ms por 10.000 llamadas |
-| `totalVendido` | Suma el valor de todas las ventas. | O(n) | O(1) | Una pasada y un acumulador. | 0,2777 ms |
-| `unidadesVendidas` | Suma cantidades. | O(n) | O(1) | Una pasada y un acumulador. | 0,3113 ms |
-| `ventaMayor` | Devuelve el registro de mayor valor. | O(n) | O(1) | Una pasada; conserva una referencia. | 0,2703 ms |
-| `ticketPromedio` | Suma ventas válidas y divide por su cantidad. | O(n) | O(1) | Una pasada, un total y un contador. | 0,2787 ms |
-| `ventasDelDia` | Filtra ventas por fecha. | O(n) | O(k), peor O(n) | Revisa todas las ventas y devuelve un arreglo de coincidencias. | 0,3202 ms |
-| `clientesRecurrentes` | Busca pares de ventas con el mismo cliente y evita duplicados. | O(n³) peor caso; cerca de O(n²) en las muestras del generador | O(u), peor O(n) | Hay hasta O(n²) pares; para cada coincidencia, `includes` puede recorrer hasta O(u) clientes. | 473,177 ms (1 ejecución) |
-| `ventasPorCiudad` | Suma ventas de una ciudad normalizada. | O(n) | O(1) | Una pasada y un acumulador. | 0,4259 ms |
-| `totalVendidoM` | Suma valores con `map` y `reduce`. | O(n) | O(n) | `map` crea un arreglo con un valor por venta. | 0,2608 ms |
-| `unidadesVendidasM` | Suma cantidades con `map` y `reduce`. | O(n) | O(n) | `map` crea un arreglo de cantidades. | 0,2749 ms |
-| `ventasPorCiudadM` | Filtra, transforma y suma las ventas de una ciudad. | O(n) | O(k), peor O(n) | `filter` y `map` crean arreglos de coincidencias. | 0,5538 ms |
-| `totalPorCiudad` | Agrupa el total por ciudad normalizada. | O(n + c) promedio | O(c), peor O(n) | Recorre ventas y guarda un grupo por ciudad; después forma el objeto de salida. | 1,3937 ms |
-| `totalCiudadCadena` | Encadena `map`, `filter`, `map` y `reduce`. | O(n) | O(n) | Hasta cuatro recorridos de colecciones y tres arreglos intermedios. | 0,8506 ms |
-| `totalCiudadUnaPasada` | Suma en un ciclo las ventas de una ciudad. | O(n) | O(1) | Un recorrido; solo guarda ciudad y total. | 0,5548 ms |
-| `totalVendidoInstrumentado` | Suma ventas y cuenta visitas. | O(n) | O(1) | Una pasada; el contador es un objeto recibido por referencia. | 0,2862 ms |
-| `ventaMayorInstrumentada` | Busca el máximo y cuenta visitas/comparaciones. | O(n) | O(1) | Una pasada y variables escalares. | 0,3629 ms |
-| `totalPorCiudadInstrumentado` | Agrupa con una lista y búsqueda lineal de grupos. | O(n × c), peor O(n²) | O(c), peor O(n) | Cada venta compara grupos existentes; con las cuatro ciudades fijas observadas el recorrido es lineal. | 2,2134 ms |
+| `valorVenta` | Calcula cantidad por precio. | O(1) por llamada | O(1) | Dos campos y una multiplicación. | 0,3660 ms por 10.000 llamadas |
+| `totalVendido` | Suma el valor de todas las ventas. | O(n) | O(1) | Una pasada y un acumulador. | 0,1710 ms |
+| `unidadesVendidas` | Suma cantidades. | O(n) | O(1) | Una pasada y un acumulador. | 0,1653 ms |
+| `ventaMayor` | Devuelve el registro de mayor valor. | O(n) | O(1) | Una pasada; conserva una referencia. | 0,2168 ms |
+| `ticketPromedio` | Suma ventas válidas y divide por su cantidad. | O(n) | O(1) | Una pasada, un total y un contador. | 0,2174 ms |
+| `ventasDelDia` | Filtra ventas por fecha. | O(n) | O(k), peor O(n) | Revisa todas las ventas y devuelve un arreglo de coincidencias. | 0,1611 ms |
+| `clientesRecurrentesOriginal` | Busca pares y evita duplicados con `includes`. | O(n³) peor caso; cerca de O(n²) en muestras aleatorias | O(u), peor O(n) | Hasta O(n²) parejas y, para cada coincidencia, una búsqueda de hasta O(u). | 462,8677 ms (1 ejecución) |
+| `clientesRecurrentesSet` | Detecta clientes vistos por segunda vez con dos `Set`. | O(n) esperado | O(d + u), peor O(n) | Un recorrido; consultas `has`/`add` promedio constantes; conserva vistos y recurrentes. | 0,9250 ms |
+| `comprasPorCliente` | Cuenta compras de cada cliente en un `Map`. | O(n) esperado | O(d), peor O(n) | Un recorrido y una entrada por cliente distinto. | 0,7402 ms |
+| `clientesRecurrentesMap` | Extrae del `Map` clientes con más de una compra. | O(n + d) esperado | O(d + u), peor O(n) | Cuenta en una pasada y recorre las d claves una vez. | 1,0431 ms |
+| `clientesRecurrentes` (producción) | Usa la versión Map como implementación predeterminada. | O(n) esperado | O(d + u), peor O(n) | Delega a conteo por clave y evita comparar pares. | 0,6669 ms |
+| `ventasPorCiudad` | Suma ventas de una ciudad normalizada. | O(n) | O(1) | Una pasada y un acumulador. | 0,4592 ms |
+| `totalVendidoM` | Suma valores con `map` y `reduce`. | O(n) | O(n) | `map` crea un arreglo con un valor por venta. | 0,2141 ms |
+| `unidadesVendidasM` | Suma cantidades con `map` y `reduce`. | O(n) | O(n) | `map` crea un arreglo de cantidades. | 0,2130 ms |
+| `ventasPorCiudadM` | Filtra, transforma y suma las ventas de una ciudad. | O(n) | O(k), peor O(n) | `filter` y `map` crean arreglos de coincidencias. | 0,5151 ms |
+| `totalPorCiudad` | Agrupa el total por ciudad normalizada. | O(n + c) promedio | O(c), peor O(n) | Recorre ventas y guarda un grupo por ciudad; después forma el objeto de salida. | 1,2961 ms |
+| `totalCiudadCadena` | Encadena `map`, `filter`, `map` y `reduce`. | O(n) | O(n) | Hasta cuatro recorridos de colecciones y tres arreglos intermedios. | 0,6484 ms |
+| `totalCiudadUnaPasada` | Suma en un ciclo las ventas de una ciudad. | O(n) | O(1) | Un recorrido; solo guarda ciudad y total. | 0,4181 ms |
+| `totalVendidoInstrumentado` | Suma ventas y cuenta visitas. | O(n) | O(1) | Una pasada; el contador es un objeto recibido por referencia. | 0,1614 ms |
+| `ventaMayorInstrumentada` | Busca el máximo y cuenta visitas/comparaciones. | O(n) | O(1) | Una pasada y variables escalares. | 0,2745 ms |
+| `totalPorCiudadInstrumentado` | Agrupa con una lista y búsqueda lineal de grupos. | O(n × c), peor O(n²) | O(c), peor O(n) | Cada venta compara grupos existentes; con las cuatro ciudades fijas observadas el recorrido es lineal. | 1,9423 ms |
 | `primeraVenta` | Devuelve la primera venta y cuenta el acceso. | O(1) | O(1) | Un acceso por índice, sin recorrer el arreglo. | 0,0004 ms |
-| `unidadesPorProducto` | Suma unidades por producto. | O(n + p) | O(p), peor O(n) | Agrupa en un diccionario y crea entradas/arreglo para formar el resultado. | 0,4357 ms |
-| `topProductosPorValor` | Ordena los productos por dinero generado y devuelve los primeros k. | O(n + p log p) | O(p), peor O(n) | Agrupa ventas y luego ordena los p productos; las entradas y objetos temporales ocupan espacio proporcional a p. | 0,4194 ms |
+| `unidadesPorProducto` | Suma unidades por producto. | O(n + p) | O(p), peor O(n) | Agrupa en un diccionario y crea entradas/arreglo para formar el resultado. | 0,4308 ms |
+| `topProductosPorValor` | Ordena los productos por dinero generado y devuelve los primeros k. | O(n + p log p) | O(p), peor O(n) | Agrupa ventas y luego ordena los p productos; las entradas y objetos temporales ocupan espacio proporcional a p. | 0,3803 ms |
 
 Los tiempos bajos pueden cambiar por carga del equipo, calentamiento de Node.js,
 selección aleatoria de datos y precisión del reloj. El orden entre funciones
@@ -64,44 +68,75 @@ catálogos fijos del generador, en particular cuatro ciudades y cinco productos.
 
 | Función | Base medida | Proyección para 1.000.000 |
 | --- | ---: | ---: |
-| `valorVenta` (1.000.000 llamadas) | 0,2897 ms / 10.000 llamadas | 28,97 ms |
-| `totalVendido` | 0,2777 ms | 27,77 ms |
-| `unidadesVendidas` | 0,3113 ms | 31,13 ms |
-| `ventaMayor` | 0,2703 ms | 27,03 ms |
-| `ticketPromedio` | 0,2787 ms | 27,87 ms |
-| `ventasDelDia` | 0,3202 ms | 32,02 ms |
-| `clientesRecurrentes` | 141,952 s / 100.000 ventas | 14.195 s, cerca de 3 h 56 min |
-| `ventasPorCiudad` | 0,4259 ms | 42,59 ms |
-| `totalVendidoM` | 0,2608 ms | 26,08 ms |
-| `unidadesVendidasM` | 0,2749 ms | 27,49 ms |
-| `ventasPorCiudadM` | 0,5538 ms | 55,38 ms |
-| `totalPorCiudad` | 1,3937 ms | 139,37 ms |
-| `totalCiudadCadena` | 0,8506 ms | 85,06 ms |
-| `totalCiudadUnaPasada` | 0,5548 ms | 55,48 ms |
-| `totalVendidoInstrumentado` | 0,2862 ms | 28,62 ms |
-| `ventaMayorInstrumentada` | 0,3629 ms | 36,29 ms |
-| `totalPorCiudadInstrumentado` | 2,2134 ms | 221,34 ms con cuatro ciudades |
+| `valorVenta` (1.000.000 llamadas) | 0,3660 ms / 10.000 llamadas | 36,60 ms |
+| `totalVendido` | 0,1710 ms | 17,10 ms |
+| `unidadesVendidas` | 0,1653 ms | 16,53 ms |
+| `ventaMayor` | 0,2168 ms | 21,68 ms |
+| `ticketPromedio` | 0,2174 ms | 21,74 ms |
+| `ventasDelDia` | 0,1611 ms | 16,11 ms |
+| `clientesRecurrentesOriginal` | 141,952 s / 100.000 ventas | 14.195 s, cerca de 3 h 56 min (escenario generado) |
+| `clientesRecurrentesSet` | 0,9250 ms | 92,50 ms |
+| `comprasPorCliente` | 0,7402 ms | 74,02 ms |
+| `clientesRecurrentesMap` | 1,0431 ms | 104,31 ms |
+| `clientesRecurrentes` (producción) | 0,6669 ms | 66,69 ms |
+| `ventasPorCiudad` | 0,4592 ms | 45,92 ms |
+| `totalVendidoM` | 0,2141 ms | 21,41 ms |
+| `unidadesVendidasM` | 0,2130 ms | 21,30 ms |
+| `ventasPorCiudadM` | 0,5151 ms | 51,51 ms |
+| `totalPorCiudad` | 1,2961 ms | 129,61 ms |
+| `totalCiudadCadena` | 0,6484 ms | 64,84 ms |
+| `totalCiudadUnaPasada` | 0,4181 ms | 41,81 ms |
+| `totalVendidoInstrumentado` | 0,1614 ms | 16,14 ms |
+| `ventaMayorInstrumentada` | 0,2745 ms | 27,45 ms |
+| `totalPorCiudadInstrumentado` | 1,9423 ms | 194,23 ms con cuatro ciudades |
 | `primeraVenta` | 0,0004 ms | 0,0004 ms |
-| `unidadesPorProducto` | 0,4357 ms | 43,57 ms |
-| `topProductosPorValor` | 0,4194 ms | 41,94 ms con cinco productos |
+| `unidadesPorProducto` | 0,4308 ms | 43,08 ms |
+| `topProductosPorValor` | 0,3803 ms | 38,03 ms con cinco productos |
 
 Las proyecciones lineales son extrapolaciones de una medición de 10.000 ventas,
-no tiempos garantizados. `clientesRecurrentes` es el caso crítico: la medición
-real de 100.000 ventas fue 2 min 21,952 s, y la proyección para un millón con
-una distribución similar es de casi cuatro horas. Su peor caso formal puede
-ser aún mayor. `totalPorCiudadInstrumentado` también puede ser cuadrático si
-crece el número de ciudades distintas; su proyección supone que siguen siendo
-cuatro.
+no tiempos garantizados. `clientesRecurrentesOriginal` es el caso crítico: la
+medición real de 100.000 ventas fue 2 min 21,952 s, y la proyección para un
+millón con una distribución similar es de casi cuatro horas. Su peor caso
+formal puede ser aún mayor. Las versiones optimizadas de producción proyectan
+menos de 0,13 s con un millón en este entorno. `totalPorCiudadInstrumentado`
+también puede ser cuadrático si crece el número de ciudades distintas; su
+proyección supone que siguen siendo cuatro.
+
+## Comparación de clientes recurrentes antes y después
+
+`src/medir_clientes.js` genera un solo arreglo por tamaño y compara los
+resultados ordenados, porque Set y Map pueden descubrir clientes en distinto
+orden. La versión original solo se ejecuta hasta 10.000 ventas: ya se había
+medido en 2 min 21,952 s con 100.000. Set y Map se miden en los tres tamaños.
+
+| n | Original | Set | Map | Clientes repetidos |
+| ---: | ---: | ---: | ---: | ---: |
+| 1.000 | 5,595 ms | 0,164 ms | 0,263 ms | 266 |
+| 10.000 | 428,845 ms | 0,736 ms | 0,792 ms | 2.686 |
+| 100.000 | No ejecutada | 11,464 ms | 8,718 ms | 26.784 |
+
+En 10.000 ventas, Set fue cerca de 583 veces más rápido que la original y Map
+cerca de 542 veces más rápido en esta ejecución. A 100.000 ventas ambas nuevas
+versiones terminaron en menos de un segundo. Los tiempos varían entre
+ejecuciones aleatorias; la conclusión principal se sostiene también por el
+código: ambas reemplazan pares repetidos por búsquedas promedio constantes.
+
+**Elección para producción: Map.** En la medición de 100.000 Map fue unos
+2,7 ms más rápido, y conserva un solo mapa de conteos y el arreglo de
+salida; Set conserva dos conjuntos además del resultado. Ambos usan O(n) memoria
+en el peor caso, pero Map evita una estructura de búsqueda adicional y produce
+el conteo por cliente que el equipo también puede reutilizar. `clientesRecurrentes`
+delega desde ahora a `clientesRecurrentesMap`; la original queda disponible
+como `clientesRecurrentesOriginal` para comparar y reproducir el riesgo.
 
 ## Riesgos al crecer el historial
 
 El orden usa primero el crecimiento temporal, después la memoria temporal y,
 por último, el catálogo actual que limita ciertos casos.
 
-1. **Muy alto — `clientesRecurrentes`.** O(n³) en el peor caso: puede comparar
-   O(n²) pares coincidentes y hacer una búsqueda O(n) con `includes` para cada
-   uno. Las muestras aleatorias crecieron aproximadamente como O(n²), pero ya
-   tardó más de dos minutos con 100.000 ventas.
+1. **Muy alto, legado — `clientesRecurrentesOriginal`.** O(n³) en el peor
+   caso; la medición aleatoria tardó más de dos minutos con 100.000 ventas. El
+   motor ya no usa esta implementación por defecto.
 2. **Alto en el peor caso — `totalPorCiudadInstrumentado`.** O(n × c); se
    vuelve O(n²) si las ciudades distintas crecen con las ventas. Con las
    cuatro ciudades del generador escala como O(n), pero la búsqueda por lista
@@ -118,18 +153,15 @@ por último, el catálogo actual que limita ciertos casos.
    distintas. Se debe vigilar el tamaño de los catálogos.
 6. **Bajo — funciones de una pasada (`totalVendido`, `unidadesVendidas`,
    `ventaMayor`, `ticketPromedio`, `ventasPorCiudad`,
-   `totalCiudadUnaPasada` y versiones instrumentadas lineales).** O(n) en
-   tiempo y O(1) auxiliar; el trabajo crece de forma proporcional.
+   `totalCiudadUnaPasada`, `clientesRecurrentes` y sus versiones Set/Map).**
+   O(n) esperado; la función de clientes recurrentes usa memoria O(d) para
+   eliminar las comparaciones repetidas.
 7. **Mínimo — `valorVenta` y `primeraVenta`.** O(1); no recorren el historial.
 
 ## Plan de optimización prioritario
 
-Optimizar primero `clientesRecurrentes`. Hoy el algoritmo vuelve a comparar
-ventas que ya examinó y luego pregunta con `includes` si el cliente ya está en
-el resultado. Se puede recorrer el historial una sola vez y guardar en un
-`Map` cuántas compras lleva cada cliente; al pasar de una compra a dos, se
-agrega una sola vez a la lista de recurrentes. Así se evita repetir las
-comparaciones y buscar desde el inicio en el arreglo de resultados. La idea
-reduce el tiempo esperado a O(n) y requiere O(u) memoria para el mapa y la
-salida. No se implementa en esta versión; primero se documenta el costo actual
-con mediciones.
+La optimización prioritaria ya está implementada: `comprasPorCliente` recorre
+una vez y cuenta con Map; `clientesRecurrentesMap` selecciona los conteos
+mayores que uno. Esto cambia el trabajo esperado de la búsqueda de pares y
+`includes` a dos recorridos lineales. El costo es memoria adicional O(d) para
+guardar el conteo de cada cliente distinto y O(u) para la lista devuelta.

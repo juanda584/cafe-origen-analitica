@@ -6,10 +6,10 @@ const resultados = [];
 
 for (const n of tamanos) {
   const ventas = generarVentas(n);
-  const etiqueta = `clientesRecurrentes n=${n}`;
+  const etiqueta = `clientesRecurrentesOriginal n=${n}`;
   console.time(etiqueta);
   const inicio = process.hrtime.bigint();
-  const recurrentes = analitica.clientesRecurrentes(ventas);
+  const recurrentes = analitica.clientesRecurrentesOriginal(ventas);
   const milisegundos = Number(process.hrtime.bigint() - inicio) / 1e6;
   console.timeEnd(etiqueta);
   resultados.push({ n, clientesRecurrentes: recurrentes.length, tiempoMs: Number(milisegundos.toFixed(3)) });

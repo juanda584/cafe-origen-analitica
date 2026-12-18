@@ -19,6 +19,7 @@ node src/reporte.js
 node src/medir.js
 node src/medir_recurrentes.js
 node src/medir_rendimiento.js
+node src/medir_clientes.js
 ```
 
 `reporte.js` presenta el resumen general, ventas por ciudad, unidades por
@@ -32,7 +33,13 @@ función de acceso constante. Los datos generados conservan la estructura de
 `datos.js` y el script no modifica el historial original.
 
 `medir_recurrentes.js` mide con `console.time` la búsqueda cuadrática de
-clientes recurrentes para cinco tamaños de entrada.
+clientes recurrentes original para cinco tamaños de entrada.
+
+`clientesRecurrentes` usa la versión optimizada con Map. `clientesRecurrentesSet`,
+`comprasPorCliente` y `clientesRecurrentesMap` permiten comparar las alternativas;
+`clientesRecurrentesOriginal` se conserva como referencia. `medir_clientes.js`
+compara las tres versiones con el mismo arreglo y ordena sus resultados antes
+de verificar la equivalencia.
 
 `medir_rendimiento.js` mide las funciones del motor con 10.000 ventas y muestra
 la mediana de cinco ejecuciones (una para clientes recurrentes). El informe

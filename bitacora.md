@@ -313,7 +313,11 @@ distintos; `u`, los clientes recurrentes distintos.
 | `ventaMayor` | O(1) | Conserva una referencia al registro máximo. |
 | `ticketPromedio` | O(1) | Total y contador escalares. |
 | `ventasDelDia` | O(k), peor O(n) | `filter` crea el arreglo de ventas del día. |
-| `clientesRecurrentes` | O(u), peor O(n) | El resultado guarda los clientes recurrentes; `includes` no crea otra colección. |
+| `clientesRecurrentesOriginal` | O(u), peor O(n) | La versión original solo guarda el arreglo de salida. |
+| `clientesRecurrentesSet` | O(d + u), peor O(n) | Guarda clientes vistos, clientes recurrentes y el resultado. |
+| `comprasPorCliente` | O(d), peor O(n) | El `Map` contiene una entrada por cliente distinto. |
+| `clientesRecurrentesMap` | O(d + u), peor O(n) | Mantiene el mapa de conteos y la lista de salida. |
+| `clientesRecurrentes` | O(d + u), peor O(n) | Delega a la versión Map de producción. |
 | `ventasPorCiudad` | O(1) | Acumulador, sin arreglo nuevo. |
 | `totalVendidoM` | O(n) | `map` crea un arreglo con el valor de cada venta. |
 | `unidadesVendidasM` | O(n) | `map` crea un arreglo de cantidades. |
@@ -337,13 +341,53 @@ pertenecer a una categoría distinta y entonces `c`, `p` o `u` llegan a n.
 Se ejecutó `node src/medir_rendimiento.js` con 10.000 ventas generadas. En esta
 ejecución `totalCiudadCadena` tuvo una mediana de `0,8506 ms` y
 `totalCiudadUnaPasada` de `0,5548 ms`; ambas versiones pasaron la comparación
-de resultado. `clientesRecurrentes` tardó `473,177 ms` en una ejecución de
+de resultado. La versión original de `clientesRecurrentes` tardó `473,177 ms` en una ejecución de
 10.000 ventas. El informe completo, las proyecciones y la clasificación de
 riesgo están en `RENDIMIENTO.md`.
 
 La revisión por un compañero detectó que `includes` puede añadir un recorrido
 O(n) dentro de O(n²) parejas coincidentes. Se corrigió el peor caso formal de
-`clientesRecurrentes` a O(n³), manteniendo separado el crecimiento cercano a
-O(n²) observado con la distribución aleatoria del generador. La proyección
+`clientesRecurrentesOriginal` a O(n³), manteniendo separado el crecimiento
+cercano a O(n²) observado con la distribución aleatoria del generador. La proyección
 para un millón de ventas se presenta como estimación para una distribución
 similar, no como garantía del peor caso.
+
+## MiniReto: optimización de clientes recurrentes
+
+### Método de resolución
+
+1. **Entender.** La entrada es un arreglo de ventas con una propiedad `cliente`.
+   La salida es una lista sin duplicados de los códigos de clientes que tienen
+   más de una compra. No se modifican las ventas y el orden del resultado no es
+   requisito; para comparar versiones se ordenan copias de sus resultados.
+2. **Ejemplos y bordes.** En el Día 1 se espera `C01`, `C02` y `C03`. Un arreglo
+   vacío devuelve `[]`; un solo registro o clientes todos distintos también
+   producen `[]`. Un cliente con tres o más ventas aparece una sola vez.
+3. **Fuerza bruta.** La versión `clientesRecurrentesOriginal` compara cada par
+   con ciclos anidados. Solo los ciclos hacen n(n-1)/2 comparaciones; cada
+   coincidencia también ejecuta `recurrentes.includes()`. El peor caso formal
+   puede ser O(n³), aunque las muestras aleatorias del generador se acercaron
+   a O(n²). Su memoria de salida es O(u).
+4. **Idea de optimización.** `clientesRecurrentesSet` guarda clientes vistos y
+   recurrentes para decidir con `has` si una compra es primera o repetida.
+   `comprasPorCliente` usa `Map` para contar compras en una pasada;
+   `clientesRecurrentesMap` devuelve las claves con conteo mayor que uno.
+   Ambos métodos sustituyen búsquedas repetidas por consultas promedio O(1).
+5. **Implementar y comprobar.** `clientesRecurrentes` queda conectado a la
+   versión Map en producción. En el Día 1, las tres versiones devuelven
+   `C01`, `C02` y `C03`. También se comparan ordenadas con 5.000 ventas
+   generadas; para 1.000 y 10.000 se comparan las tres, y para 100.000 se
+   comparan Set y Map porque la original tardó más de dos minutos con ese
+   tamaño en una medición anterior.
+6. **Medir y concluir.** `src/medir_clientes.js` mide las tres versiones con
+   `console.time` y el mismo arreglo por tamaño. En la ejecución registrada,
+   con 10.000 ventas, la original tardó `428,845 ms`, Set `0,736 ms` y Map
+   `0,792 ms`. Con 100.000, Set tardó `11,464 ms` y Map `8,718 ms`; ambas
+   quedaron debajo de un segundo. Los resultados aleatorios y los tiempos
+   pueden variar entre ejecuciones.
+
+Se elige Map para producción porque entrega directamente el conteo por cliente
+y usa un solo mapa de conteos más la salida. En la medición de 100.000 Map fue
+unos 2,7 ms más rápido; Set mantiene dos conjuntos además de la lista. Ambas
+soluciones usan O(n) memoria en el peor caso y O(n) tiempo esperado; la
+original se conserva solo para comparación.

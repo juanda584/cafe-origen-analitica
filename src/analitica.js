@@ -56,7 +56,7 @@ function ventasDelDia(ventas, fecha) {
   return ventas.filter((venta) => venta.fecha === fecha);
 }
 
-function clientesRecurrentes(ventas) {
+function clientesRecurrentesOriginal(ventas) {
   const recurrentes = [];
 
   for (let i = 0; i < ventas.length; i += 1) {
@@ -71,6 +71,52 @@ function clientesRecurrentes(ventas) {
   }
 
   return recurrentes;
+}
+
+function clientesRecurrentesSet(ventas) {
+  const vistos = new Set();
+  const recurrentesSet = new Set();
+  const recurrentes = [];
+
+  for (const venta of ventas) {
+    const cliente = venta.cliente;
+    if (vistos.has(cliente)) {
+      if (!recurrentesSet.has(cliente)) {
+        recurrentesSet.add(cliente);
+        recurrentes.push(cliente);
+      }
+    } else {
+      vistos.add(cliente);
+    }
+  }
+
+  return recurrentes;
+}
+
+function comprasPorCliente(ventas) {
+  const compras = new Map();
+
+  for (const venta of ventas) {
+    const cliente = venta.cliente;
+    compras.set(cliente, (compras.get(cliente) || 0) + 1);
+  }
+
+  return compras;
+}
+
+function clientesRecurrentesMap(ventas) {
+  const compras = comprasPorCliente(ventas);
+  const recurrentes = [];
+
+  for (const [cliente, cantidad] of compras) {
+    if (cantidad > 1) recurrentes.push(cliente);
+  }
+
+  return recurrentes;
+}
+
+function clientesRecurrentes(ventas) {
+  return clientesRecurrentesMap(ventas);
 }
 
 function ventasPorCiudad(ventas, ciudad) {
@@ -239,6 +285,10 @@ module.exports = {
   ticketPromedio,
   ventasDelDia,
   clientesRecurrentes,
+  clientesRecurrentesOriginal,
+  clientesRecurrentesSet,
+  comprasPorCliente,
+  clientesRecurrentesMap,
   ventasPorCiudad,
   totalVendidoM,
   unidadesVendidasM,

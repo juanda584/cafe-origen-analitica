@@ -55,3 +55,35 @@ if (totalCiudadCadena !== totalCiudadUnaPasada) {
   throw new Error("Las dos versiones de totalCiudad dieron resultados distintos");
 }
 console.log("totalCiudad con 10.000 ventas: OK");
+
+function ordenarClientes(clientes) {
+  return [...clientes].sort();
+}
+
+function verificarVersionesClientes(ventas, etiqueta) {
+  const original = ordenarClientes(analitica.clientesRecurrentesOriginal(ventas));
+  const conSet = ordenarClientes(analitica.clientesRecurrentesSet(ventas));
+  const conMap = ordenarClientes(analitica.clientesRecurrentesMap(ventas));
+  const produccion = ordenarClientes(analitica.clientesRecurrentes(ventas));
+
+  if (
+    JSON.stringify(original) !== JSON.stringify(conSet) ||
+    JSON.stringify(original) !== JSON.stringify(conMap) ||
+    JSON.stringify(original) !== JSON.stringify(produccion)
+  ) {
+    throw new Error(`Las versiones de clientes recurrentes no coinciden: ${etiqueta}`);
+  }
+  const conteos = analitica.comprasPorCliente(ventas);
+  const totalContado = [...conteos.values()].reduce((total, cantidad) => total + cantidad, 0);
+  if (totalContado !== ventas.length) {
+    throw new Error(`El Map no contó todas las compras: ${etiqueta}`);
+  }
+  console.log(`clientes recurrentes (${etiqueta}): OK`);
+  return original;
+}
+
+const clientesDia1 = verificarVersionesClientes(ventas, "Día 1");
+if (JSON.stringify(clientesDia1) !== JSON.stringify(["C01", "C02", "C03"])) {
+  throw new Error("El resultado esperado del Día 1 debe ser C01, C02 y C03");
+}
+verificarVersionesClientes(generarVentas(5000), "5.000 ventas generadas");
