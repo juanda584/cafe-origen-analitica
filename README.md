@@ -20,6 +20,7 @@ node src/medir.js
 node src/medir_recurrentes.js
 node src/medir_rendimiento.js
 node src/medir_clientes.js
+node src/medir_ventana_punteros.js
 ```
 
 `reporte.js` presenta el resumen general, ventas por ciudad, unidades por
@@ -47,6 +48,10 @@ recurrentes); las funciones de regalo se miden con el catálogo de ocho
 productos. El informe `RENDIMIENTO.md` documenta complejidad, evidencia,
 proyecciones y riesgos.
 
+`medir_ventana_punteros.js` compara la suma semanal por fuerza bruta y por
+ventana deslizante con los datos de septiembre y 100.000 días generados; también
+muestra el par de precios más cercano sin superar un presupuesto.
+
 ## Preguntas que responde el análisis
 
 - ¿Cuánto se vendió en total y cuántas unidades se movieron?
@@ -57,8 +62,11 @@ proyecciones y riesgos.
 - ¿Qué dos productos suman el valor de una tarjeta regalo?
 - ¿Cuál es el producto más frecuente por ciudad y quién fue el primer cliente
   con una sola compra?
+- ¿Cuál fue la mejor ventana de siete días y qué par de precios cabe en un
+  presupuesto?
 
 Las funciones principales están en `src/analitica.js`; los datos de ejemplo,
 en `src/datos.js`; el catálogo de regalo, en `src/catalogo.js`; el generador,
-en `src/generador.js`. La bitácora documenta decisiones, casos especiales,
+en `src/generador.js`; los totales diarios de septiembre, en
+`src/ventas_diarias.js`. La bitácora documenta decisiones, casos especiales,
 trazas, predicciones y resultados de medición.

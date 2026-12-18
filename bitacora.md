@@ -456,3 +456,74 @@ Aquí `m` es el tamaño del catálogo, `n` el número de ventas, `g` las
 combinaciones distintas ciudad-producto y `d` los clientes distintos. Los Map
 dan búsqueda O(1) promedio. En el Día 1 las ciudades se normalizan, y si hay
 empate el orden de inserción del Map conserva el primer producto registrado.
+
+## MiniReto: mejor semana y presupuesto cercano
+
+### Método y casos borde
+
+- `mejorSemanaBruta(dias, k)` devuelve `{ diaInicio, total }` para el bloque
+  consecutivo de k días con mayor suma. `diaInicio` usa numeración humana desde
+  1. Si `k` no es entero positivo o supera el largo de `dias`, devuelve `null`.
+- `mejorSemana(dias, k)` devuelve el mismo formato, pero mantiene una ventana
+  deslizante: suma la ventana inicial y, al avanzar, añade el día entrante y
+  resta el saliente. Si hay empate de totales, conserva la semana que empieza
+  primero.
+- `parMasCercano(precios, presupuesto)` devuelve dos precios cuya suma sea la
+  mayor posible sin superar el presupuesto, o `null`. Ordena una copia para no
+  cambiar el arreglo recibido. Si varios pares alcanzan el mismo total, conserva
+  el primero que encuentra el recorrido de dos punteros.
+
+La versión bruta revisa todas las ventanas desde cero: hace O((n−k+1)k), que
+se expresa como O(nk), y O(n) cuando k es fijo (aquí k=7). La ventana suma los
+k días iniciales una vez y luego hace una suma y una resta por posición: O(n)
+para k fijo y O(1) de espacio adicional. `parMasCercano` cuesta O(m log m) por
+la copia y el sort numérico; el recorrido con dos punteros es O(m), así que
+domina el ordenamiento. Usa O(m) espacio por la copia.
+
+### Traza de las tres primeras ventanas
+
+Los totales diarios están expresados en miles de pesos. Para k=7:
+
+| Inicio de ventana | Días sumados | Total de la ventana |
+| ---: | --- | ---: |
+| 1 | 320 + 410 + 280 + 390 + 510 + 620 + 700 | 3.230 |
+| 2 | 410 + 280 + 390 + 510 + 620 + 700 + 300 | 3.210 |
+| 3 | 280 + 390 + 510 + 620 + 700 + 300 + 290 | 3.090 |
+
+Con los 30 días, ambas funciones encuentran el máximo en el día 24 con total
+3.670 (es decir, $3.670.000). La condición de actualización usa `>` y por eso
+un empate conserva el inicio más temprano.
+
+### Traza de dos punteros para presupuesto $100.000
+
+Los precios ordenados son `$18.000, $26.000, $35.000, $42.000, $45.000,
+$79.000, $95.000, $120.000`. El puntero izquierdo empieza en `$18.000` y el
+derecho en `$120.000`.
+
+| Par actual | Suma | Movimiento / resultado |
+| --- | ---: | --- |
+| 18.000 + 120.000 | 138.000 | Supera presupuesto; mover derecho a 95.000. |
+| 18.000 + 95.000 | 113.000 | Supera presupuesto; mover derecho a 79.000. |
+| 18.000 + 79.000 | 97.000 | Cabe; guardar como mejor y mover izquierdo a 26.000. |
+| 26.000 + 79.000 | 105.000 | Supera presupuesto; mover derecho a 45.000. |
+| 26.000 + 45.000 | 71.000 | Cabe, no mejora; mover izquierdo a 35.000. |
+| 35.000 + 45.000 | 80.000 | Cabe, no mejora; mover izquierdo a 42.000. |
+| 42.000 + 45.000 | 87.000 | Cabe, no mejora; los punteros se encuentran. |
+
+El resultado es `[18000, 79000]`, total `$97.000`. Para `$140.000` devuelve
+`[45000, 95000]`; para `$40.000` devuelve `null`, pues ni los dos precios más
+bajos llegan a caber. También se verifica que el arreglo de precios original
+no cambia y que los arreglos vacío o de un precio devuelven `null`.
+
+### Verificación y mediciones
+
+`src/verificar.js` compara ambas semanas para los datos de septiembre y para
+100.000 días aleatorios con k=7. Ambas entregan la misma semana/total; prueba
+también k mayor al largo, día vacío y todos los presupuestos requeridos.
+
+En la ejecución registrada, con 100.000 días generados la versión bruta tardó
+`2,019 ms` y la ventana deslizante `0,763 ms`; ambas encontraron el inicio
+18.371 y el total 6.321. Los valores aleatorios cambian entre ejecuciones. La medición
+ilustra que la ventana evita recalcular k elementos por cada posición, aunque
+con k fijo ambas clases son lineales. `src/medir_ventana_punteros.js` reproduce
+la comparación y registra también el par de $100.000.

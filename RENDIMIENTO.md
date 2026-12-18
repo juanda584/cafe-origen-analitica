@@ -41,6 +41,9 @@ las combinaciones distintas de ciudad y producto. Para
 | `comboRegaloOptimizado` | Busca el complemento con un `Map` de precios vistos. | O(m) esperado | O(m) | Un recorrido y un Map de precios/productos previos. | 0,0024 ms (catálogo de 8) |
 | `productoEstrellaPorCiudad` | Cuenta registros por ciudad-producto y escoge el máximo. | O(n + g) esperado | O(g + c), peor O(n) | Map anidado para frecuencias y un recorrido de los grupos para máximos. | 1,7788 ms |
 | `primerClienteUnico` | Devuelve el primer cliente con una sola compra. | O(n + d) esperado | O(d), peor O(n) | Map de conteos en una pasada y búsqueda ordenada en la segunda. | 0,6466 ms |
+| `mejorSemanaBruta` | Suma cada ventana de k días desde cero. | O(nk), O(n) si k es fijo | O(1) | Repite hasta k sumas por cada día de inicio. | 2,019 ms (100.000 días, k=7) |
+| `mejorSemana` | Actualiza el total al entrar y salir un día de la ventana. | O(n) para k fijo | O(1) | Suma la ventana inicial y luego hace una resta y una suma por posición. | 0,763 ms (100.000 días, k=7) |
+| `parMasCercano` | Ordena una copia de precios y busca el mejor par dentro del presupuesto. | O(m log m) | O(m) | La copia y ordenamiento cuestan O(m log m); dos punteros hacen después una pasada. | 0,082 ms (catálogo de 8) |
 | `ventasPorCiudad` | Suma ventas de una ciudad normalizada. | O(n) | O(1) | Una pasada y un acumulador. | 0,4592 ms |
 | `totalVendidoM` | Suma valores con `map` y `reduce`. | O(n) | O(n) | `map` crea un arreglo con un valor por venta. | 0,2141 ms |
 | `unidadesVendidasM` | Suma cantidades con `map` y `reduce`. | O(n) | O(n) | `map` crea un arreglo de cantidades. | 0,2130 ms |
@@ -88,6 +91,9 @@ catálogos fijos del generador, en particular cuatro ciudades y cinco productos.
 | `comboRegaloOptimizado` | 0,0024 ms (8 productos) | No aplica a ventas; O(m) esperado para el catálogo |
 | `productoEstrellaPorCiudad` | 1,7788 ms | 177,88 ms |
 | `primerClienteUnico` | 0,6466 ms | 64,66 ms |
+| `mejorSemanaBruta` (k=7) | 2,019 ms / 100.000 días | 20,19 ms / 1.000.000 días |
+| `mejorSemana` (k=7) | 0,763 ms / 100.000 días | 7,63 ms / 1.000.000 días |
+| `parMasCercano` | 0,082 ms (8 precios) | No aplica a ventas; para m precios cuesta O(m log m) |
 | `ventasPorCiudad` | 0,4592 ms | 45,92 ms |
 | `totalVendidoM` | 0,2141 ms | 21,41 ms |
 | `unidadesVendidasM` | 0,2130 ms | 21,30 ms |
@@ -153,22 +159,27 @@ por último, el catálogo actual que limita ciertos casos.
 3. **Bajo hoy, alto si crece el catálogo — `comboRegalo`.** Hace O(m²)
    comparaciones, pero el catálogo actual solo tiene ocho productos (28 pares
    como máximo); `comboRegaloOptimizado` usa Map y O(m) esperado.
-4. **Medio — `topProductosPorValor`.** El ordenamiento cuesta O(p log p) y
+4. **Bajo a medio — `mejorSemanaBruta`.** Cuesta O(nk); con la semana fija de
+   siete días es lineal, pero una ventana de tamaño variable repite más sumas.
+   `mejorSemana` mantiene O(n) para k fijo sin recalcular la suma completa.
+5. **Medio — `parMasCercano`.** `sort` cuesta O(m log m) y crea una copia O(m);
+   el recorrido posterior con dos punteros es lineal.
+6. **Medio — `topProductosPorValor`.** El ordenamiento cuesta O(p log p) y
    conserva arreglos de tamaño p. Hoy p está limitado a cinco productos; si el
    catálogo crece, también crecen el tiempo y la memoria.
-5. **Medio — `totalCiudadCadena`, `totalVendidoM`, `unidadesVendidasM` y
+7. **Medio — `totalCiudadCadena`, `totalVendidoM`, `unidadesVendidasM` y
    `ventasPorCiudadM`.** El tiempo es lineal, pero cada llamada crea uno o más
    arreglos proporcionales a las ventas o coincidencias. Eso presiona memoria
    cuando varias consultas corren a la vez.
-6. **Bajo — agrupaciones por diccionario (`totalPorCiudad`,
+8. **Bajo — agrupaciones por diccionario (`totalPorCiudad`,
    `unidadesPorProducto`).** Tiempo lineal promedio y memoria según categorías
    distintas. Se debe vigilar el tamaño de los catálogos.
-7. **Bajo — funciones de una pasada (`totalVendido`, `unidadesVendidas`,
+9. **Bajo — funciones de una pasada (`totalVendido`, `unidadesVendidas`,
    `ventaMayor`, `ticketPromedio`, `ventasPorCiudad`,
    `totalCiudadUnaPasada`, `clientesRecurrentes` y sus versiones Set/Map).**
    O(n) esperado; la función de clientes recurrentes usa memoria O(d) para
    eliminar las comparaciones repetidas.
-8. **Mínimo — `valorVenta` y `primeraVenta`.** O(1); no recorren el historial.
+10. **Mínimo — `valorVenta` y `primeraVenta`.** O(1); no recorren el historial.
 
 ## Plan de optimización prioritario
 

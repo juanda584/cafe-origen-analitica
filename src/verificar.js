@@ -1,5 +1,6 @@
 const ventas = require("./datos.js");
 const catalogo = require("./catalogo.js");
+const ventasDiarias = require("./ventas_diarias.js");
 const analitica = require("./analitica.js");
 const { generarVentas } = require("./generador.js");
 
@@ -143,3 +144,41 @@ if (analitica.primerClienteUnico([]) !== null || analitica.primerClienteUnico([
   throw new Error("Sin cliente único, se debe devolver null");
 }
 console.log("primer cliente único: OK");
+
+const semanaBruta = analitica.mejorSemanaBruta(ventasDiarias, 7);
+const semanaVentana = analitica.mejorSemana(ventasDiarias, 7);
+if (JSON.stringify(semanaBruta) !== JSON.stringify(semanaVentana) ||
+    JSON.stringify(semanaVentana) !== JSON.stringify({ diaInicio: 24, total: 3670 })) {
+  throw new Error("La mejor semana de septiembre debe iniciar el día 24 y sumar 3670");
+}
+for (let inicio = 0; inicio < 3; inicio += 1) {
+  const total = ventasDiarias.slice(inicio, inicio + 7).reduce((suma, dia) => suma + dia, 0);
+  console.log(`ventana día ${inicio + 1}: ${total}`);
+}
+if (analitica.mejorSemana([], 1) !== null || analitica.mejorSemana(ventasDiarias, 31) !== null) {
+  throw new Error("La ventana inválida debe devolver null");
+}
+const diasGenerados = Array.from({ length: 100000 }, () => Math.floor(Math.random() * 1000));
+if (JSON.stringify(analitica.mejorSemanaBruta(diasGenerados, 7)) !==
+    JSON.stringify(analitica.mejorSemana(diasGenerados, 7))) {
+  throw new Error("La ventana bruta y la deslizante difieren con 100.000 días");
+}
+console.log("mejor semana (30 días y 100.000 generados): OK");
+
+const preciosCatalogo = catalogo.map((producto) => producto.precio);
+const copiaPrecios = [...preciosCatalogo];
+const par100 = analitica.parMasCercano(preciosCatalogo, 100000);
+const par140 = analitica.parMasCercano(preciosCatalogo, 140000);
+if (JSON.stringify(par100) !== JSON.stringify([18000, 79000]) ||
+    JSON.stringify(par140) !== JSON.stringify([45000, 95000]) ||
+    analitica.parMasCercano(preciosCatalogo, 40000) !== null) {
+  throw new Error("Los pares por presupuesto no coinciden con los resultados esperados");
+}
+if (JSON.stringify(preciosCatalogo) !== JSON.stringify(copiaPrecios)) {
+  throw new Error("parMasCercano no debe ordenar el arreglo original");
+}
+if (analitica.parMasCercano([], 100000) !== null ||
+    analitica.parMasCercano([10000], 100000) !== null) {
+  throw new Error("Sin dos precios, parMasCercano debe devolver null");
+}
+console.log("par más cercano por presupuesto: OK");
