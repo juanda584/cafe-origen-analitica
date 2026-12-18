@@ -18,6 +18,7 @@ node src/verificar.js
 node src/reporte.js
 node src/medir.js
 node src/medir_recurrentes.js
+node src/medir_rendimiento.js
 ```
 
 `reporte.js` presenta el resumen general, ventas por ciudad, unidades por
@@ -32,6 +33,10 @@ función de acceso constante. Los datos generados conservan la estructura de
 
 `medir_recurrentes.js` mide con `console.time` la búsqueda cuadrática de
 clientes recurrentes para cinco tamaños de entrada.
+
+`medir_rendimiento.js` mide las funciones del motor con 10.000 ventas y muestra
+la mediana de cinco ejecuciones (una para clientes recurrentes). El informe
+`RENDIMIENTO.md` documenta su complejidad, evidencia, proyecciones y riesgos.
 
 ## Preguntas que responde el análisis
 

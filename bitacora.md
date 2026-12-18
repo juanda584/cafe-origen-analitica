@@ -224,7 +224,8 @@ tiempos varían por la selección aleatoria y el equipo donde se ejecuta Node.js
 
 Al duplicar el tamaño, en los tramos grandes el tiempo creció cerca de cuatro
 veces: de 4.000 a 8.000 ventas pasó de unos 124 ms a 471 ms; de 8.000 a
-16.000, de unos 471 ms a 1.672 ms. Esto concuerda con crecimiento cuadrático.
+16.000, de unos 471 ms a 1.672 ms. En esas entradas aleatorias el crecimiento
+medido se acerca al cuadrático.
 La prueba de 100.000 ventas se ejecutó porque la proyección inicial desde
 16.000 era menor de dos minutos; el tiempo real fue mayor, así que esa
 proyección quedó corta.
@@ -232,20 +233,24 @@ proyección quedó corta.
 La función compara cada par de ventas con ciclos anidados, lo que por sí solo
 requiere `n(n-1)/2` comparaciones. Además, `recurrentes.includes(...)` vuelve
 a recorrer la lista de clientes hallados cada vez que encuentra una pareja
-coincidente. Ese costo oculto también puede crecer con `n` y aumenta el
-trabajo cuadrático. El código tarda más que lo que sugeriría contar solo las
-comparaciones del ciclo interno.
+coincidente. En las muestras aleatorias esto agrega trabajo cercano a O(n²).
+Una revisión posterior identificó que el peor caso formal puede ser O(n³):
+puede haber O(n²) parejas coincidentes y una lista `recurrentes` de tamaño O(n)
+que `includes` revisa para cada pareja. La medición generada no cubre ese caso
+adverso, por lo que sus tiempos no deben presentarse como cota del peor caso.
 
 ### Estimación para un millón
 
-Usando la medición real de 100.000 como base y el crecimiento cuadrático, al
-multiplicar `n` por 10 el tiempo se multiplica aproximadamente por 100:
+Usando la medición real de 100.000 como base y suponiendo una distribución
+aleatoria similar a la de las pruebas, al multiplicar `n` por 10 el tiempo se
+estima en aproximadamente 100 veces más:
 
 - **100.000 ventas:** medido, aproximadamente **2 min 22 s**.
 - **1.000.000 de ventas:** estimado, aproximadamente **3 h 56 min** (`141,95 s × 100`).
 
 No se ejecutó la entrada de un millón; la estimación se deriva de la medición
-real. Esta duración muestra por qué el reporte anual se queda esperando.
+real bajo esa distribución. El peor caso formal O(n³) podría ser bastante más
+lento. Esta duración muestra por qué el reporte anual se queda esperando.
 
 ### Conclusión para la gerente
 
@@ -254,6 +259,20 @@ vuelve a revisar la lista de clientes encontrados. Al crecer el historial,
 esas revisiones aumentan mucho más rápido que las ventas. En la prueba, 100.000
 ventas tardaron más de dos minutos; con un millón, la estimación es de casi
 cuatro horas. Por eso el reporte deja de ser práctico cuando el negocio crece.
+
+## Revisión técnica por un compañero
+
+- **Observación recibida:** aunque los ciclos anidados aportan O(n²),
+  `recurrentes.includes()` puede revisar O(n) clientes para cada una de O(n²)
+  parejas coincidentes. Por eso el peor caso formal de `clientesRecurrentes`
+  puede ser O(n³), aunque las mediciones con el generador aleatorio se acercan
+  a O(n²). Además, las cuatro etapas de `totalCiudadCadena` solo procesan n
+  elementos cada una cuando todas las ventas coinciden; generalmente hay dos
+  etapas de n y dos de k coincidencias.
+- **Respuesta y cambio aplicado:** corregí `RENDIMIENTO.md` para distinguir el
+  peor caso O(n³) del crecimiento observado en las muestras y aclaré que la
+  proyección para un millón supone una distribución similar. También precisé
+  el tamaño de las etapas de la cadena de métodos.
 
 ## MiniReto: complejidad espacial
 
@@ -312,3 +331,19 @@ distintos; `u`, los clientes recurrentes distintos.
 Las agrupaciones usan espacio proporcional a la cantidad de categorías, no
 necesariamente al número total de ventas. En el peor caso cada venta puede
 pertenecer a una categoría distinta y entonces `c`, `p` o `u` llegan a n.
+
+## MiniReto: informe de rendimiento
+
+Se ejecutó `node src/medir_rendimiento.js` con 10.000 ventas generadas. En esta
+ejecución `totalCiudadCadena` tuvo una mediana de `0,8506 ms` y
+`totalCiudadUnaPasada` de `0,5548 ms`; ambas versiones pasaron la comparación
+de resultado. `clientesRecurrentes` tardó `473,177 ms` en una ejecución de
+10.000 ventas. El informe completo, las proyecciones y la clasificación de
+riesgo están en `RENDIMIENTO.md`.
+
+La revisión por un compañero detectó que `includes` puede añadir un recorrido
+O(n) dentro de O(n²) parejas coincidentes. Se corrigió el peor caso formal de
+`clientesRecurrentes` a O(n³), manteniendo separado el crecimiento cercano a
+O(n²) observado con la distribución aleatoria del generador. La proyección
+para un millón de ventas se presenta como estimación para una distribución
+similar, no como garantía del peor caso.
